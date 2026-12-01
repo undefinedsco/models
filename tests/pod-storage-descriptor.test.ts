@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
+  aiConnectionModelSelectionDescriptor,
+  aiConnectionModelSelectionEntryDescriptor,
+  aiConnectionModelSelectionEntryResource,
+  aiConnectionModelSelectionResource,
   aiModelDescriptor,
   aiModelResource,
   aiProviderDescriptor,
@@ -25,6 +29,12 @@ import {
   DCTerms,
   SIOC,
   UDFS,
+  type AIConnectionModelSelectionInsert,
+  type AIConnectionModelSelectionRow,
+  type AIConnectionModelSelectionUpdate,
+  type AIConnectionModelSelectionEntryInsert,
+  type AIConnectionModelSelectionEntryRow,
+  type AIConnectionModelSelectionEntryUpdate,
   type PodModelDescriptor,
 } from '../src'
 
@@ -379,6 +389,97 @@ describe('pod storage descriptors', () => {
       id: 'gpt-4o',
       isProvidedBy: providerIri,
     } as never)}`).toBe('/settings/providers/openai.ttl#gpt-4o')
+  })
+
+  it('registers one typed model selection marker per AI connection', () => {
+    const storage = resourceConfigOf(aiConnectionModelSelectionResource)
+    expect(aiConnectionModelSelectionDescriptor.uri).toBe(UDFS.AIConnectionModelSelection)
+    expect(aiConnectionModelSelectionDescriptor.class).toBe(UDFS.AIConnectionModelSelection)
+    expect(aiConnectionModelSelectionDescriptor.resourceKind).toBe('ai-connection-model-selection')
+    expect(aiConnectionModelSelectionDescriptor.storage).toEqual({
+      base: storage.base,
+      resourceIdPattern: idDefaultOf(aiConnectionModelSelectionResource),
+    })
+
+    expect(Object.keys(aiConnectionModelSelectionDescriptor.fields).sort()).toEqual(
+      Object.keys(columnsOf(aiConnectionModelSelectionResource)).sort(),
+    )
+    expect(aiConnectionModelSelectionDescriptor.fields.connectionRef).toMatchObject({
+      type: 'uri',
+      predicate: UDFS.connectionRef,
+      required: true,
+    })
+    expect(aiConnectionModelSelectionDescriptor.fields).not.toHaveProperty('hasModel')
+    expect(aiConnectionModelSelectionDescriptor.fields).not.toHaveProperty('modelRef')
+    expect(aiConnectionModelSelectionDescriptor.uniqueBy).toEqual(['id'])
+    expect(aiConnectionModelSelectionDescriptor.writableFields).toEqual(['connectionRef'])
+
+    const podSchema = createPodSchema(createPodModelDescriptorRegistry())
+    expect(officialPodModelDescriptors).toContain(aiConnectionModelSelectionDescriptor)
+    expect(podSchema.describe(UDFS.AIConnectionModelSelection)).toBe(aiConnectionModelSelectionDescriptor)
+    expect(podSchema.list({ resourceKind: 'ai-connection-model-selection' })).toEqual([
+      aiConnectionModelSelectionDescriptor,
+    ])
+
+    expectTypeOf<AIConnectionModelSelectionRow['connectionRef']>().toEqualTypeOf<string>()
+    expectTypeOf<AIConnectionModelSelectionRow>().not.toHaveProperty('hasModel')
+    expectTypeOf<AIConnectionModelSelectionInsert>().toHaveProperty('connectionRef')
+    expectTypeOf<AIConnectionModelSelectionInsert>().not.toHaveProperty('hasModel')
+    expectTypeOf<AIConnectionModelSelectionUpdate>().not.toHaveProperty('hasModel')
+    // An existing marker with no entry rows is an explicit empty selection; the
+    // marker insert carries only the connection identity.
+    const emptySelection: AIConnectionModelSelectionInsert = {
+      connectionRef: 'https://pod.example/settings/credentials.ttl#cred_1',
+    }
+    expect(Object.keys(emptySelection)).toEqual(['connectionRef'])
+  })
+
+  it('registers typed model selection entries as scalar URI relations', () => {
+    const storage = resourceConfigOf(aiConnectionModelSelectionEntryResource)
+    expect(aiConnectionModelSelectionEntryDescriptor.uri).toBe(UDFS.AIConnectionModelSelectionEntry)
+    expect(aiConnectionModelSelectionEntryDescriptor.class).toBe(UDFS.AIConnectionModelSelectionEntry)
+    expect(aiConnectionModelSelectionEntryDescriptor.resourceKind).toBe('ai-connection-model-selection-entry')
+    expect(aiConnectionModelSelectionEntryDescriptor.storage).toEqual({
+      base: storage.base,
+      resourceIdPattern: idDefaultOf(aiConnectionModelSelectionEntryResource),
+    })
+    expect(aiConnectionModelSelectionEntryDescriptor.storage).toEqual({
+      base: '/settings/providers/connection-model-selections/',
+      resourceIdPattern: '{selectionRef.doc}#{key}',
+    })
+
+    expect(Object.keys(aiConnectionModelSelectionEntryDescriptor.fields).sort()).toEqual(
+      Object.keys(columnsOf(aiConnectionModelSelectionEntryResource)).sort(),
+    )
+    expect(aiConnectionModelSelectionEntryDescriptor.fields.selectionRef).toMatchObject({
+      type: 'uri',
+      predicate: UDFS.selectionRef,
+      required: true,
+      references: { resource: 'ai-connection-model-selection', key: 'id' },
+    })
+    expect(aiConnectionModelSelectionEntryDescriptor.fields.modelRef).toMatchObject({
+      type: 'uri',
+      predicate: UDFS.hasModel,
+      required: true,
+      references: { resource: 'ai-model', key: 'id' },
+    })
+    expect((aiConnectionModelSelectionEntryDescriptor.fields.selectionRef as Record<string, unknown>).array).toBeUndefined()
+    expect((aiConnectionModelSelectionEntryDescriptor.fields.modelRef as Record<string, unknown>).array).toBeUndefined()
+    expect(aiConnectionModelSelectionEntryDescriptor.uniqueBy).toEqual(['id'])
+    expect(aiConnectionModelSelectionEntryDescriptor.writableFields).toEqual(['selectionRef', 'modelRef'])
+
+    const podSchema = createPodSchema(createPodModelDescriptorRegistry())
+    expect(officialPodModelDescriptors).toContain(aiConnectionModelSelectionEntryDescriptor)
+    expect(podSchema.describe(UDFS.AIConnectionModelSelectionEntry)).toBe(aiConnectionModelSelectionEntryDescriptor)
+    expect(podSchema.list({ resourceKind: 'ai-connection-model-selection-entry' })).toEqual([
+      aiConnectionModelSelectionEntryDescriptor,
+    ])
+
+    expectTypeOf<AIConnectionModelSelectionEntryRow['selectionRef']>().toEqualTypeOf<string>()
+    expectTypeOf<AIConnectionModelSelectionEntryRow['modelRef']>().toEqualTypeOf<string>()
+    expectTypeOf<AIConnectionModelSelectionEntryInsert>().toHaveProperty('selectionRef')
+    expectTypeOf<AIConnectionModelSelectionEntryInsert>().toHaveProperty('modelRef')
+    expectTypeOf<AIConnectionModelSelectionEntryUpdate>().toHaveProperty('modelRef')
   })
 })
 

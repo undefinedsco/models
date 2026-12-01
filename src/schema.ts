@@ -31,6 +31,10 @@ import {
   videoGenerationModelResource,
 } from './ai-model.schema'
 import { aiProviderResource, aiProviderTable } from './ai-provider.schema'
+import {
+  aiConnectionModelSelectionEntryResource,
+  aiConnectionModelSelectionResource,
+} from './ai-connection-model-selection.schema'
 import { chatResource, chatTable } from './chat.schema'
 import { chatProjectContextResource, chatProjectMemoryResource } from './chat-project.schema'
 import { conversationShareResource } from './conversation-share.schema'
@@ -81,6 +85,8 @@ export const solidResources = {
   runStepResource,
   credentialResource,
   aiProviderResource,
+  aiConnectionModelSelectionResource,
+  aiConnectionModelSelectionEntryResource,
   aiModelResource,
   chatModelResource,
   embeddingModelResource,

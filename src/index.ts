@@ -547,6 +547,17 @@ export {
 } from "./ai-provider.schema";
 
 export {
+  aiConnectionModelSelectionResource,
+  aiConnectionModelSelectionEntryResource,
+  type AIConnectionModelSelectionRow,
+  type AIConnectionModelSelectionInsert,
+  type AIConnectionModelSelectionUpdate,
+  type AIConnectionModelSelectionEntryRow,
+  type AIConnectionModelSelectionEntryInsert,
+  type AIConnectionModelSelectionEntryUpdate,
+} from "./ai-connection-model-selection.schema";
+
+export {
   aiModelSchema,
   aiModelResource,
   aiModelTable,
@@ -731,6 +742,8 @@ export {
 } from './protocol-metadata'
 
 export {
+  aiConnectionModelSelectionDescriptor,
+  aiConnectionModelSelectionEntryDescriptor,
   aiModelDescriptor,
   aiProviderDescriptor,
   approvalDescriptor,

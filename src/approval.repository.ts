@@ -5,6 +5,7 @@ import {
   type ControlRequestClaimStatus,
 } from './control-request.repository'
 import { approvalResource, type ApprovalRow, type ApprovalUpdate } from './approval.schema'
+import { RDF, UDFS } from './namespaces'
 
 export type ApprovalClaimStatus = ControlRequestClaimStatus
 
@@ -71,7 +72,6 @@ export interface ApprovalDecisionResult {
  */
 export async function decideApprovalRequest(input: ApprovalDecisionRequest): Promise<ApprovalDecisionResult> {
   const { Parser, Writer, DataFactory } = await import('n3')
-  const { UDFS, RDF } = await import('./namespaces')
   const approval = new URL(input.approval)
   const decisionBy = new URL(input.decisionBy)
   if (![approval, decisionBy].every(url => ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password)) {
@@ -128,7 +128,11 @@ export async function decideApprovalRequest(input: ApprovalDecisionRequest): Pro
   const body = await new Promise<string>((resolve, reject) => {
     const writer = new Writer({ format: 'Turtle' })
     writer.addQuads(preserved)
-    writer.end((error, result) => error ? reject(error) : resolve(result))
+    writer.end((error, result) => {
+      if (error) reject(error)
+      else if (typeof result !== 'string') reject(new Error('Approval serialization did not produce Turtle.'))
+      else resolve(result)
+    })
   })
   if (input.isCurrent && !input.isCurrent()) return { status: 'not_actionable', reason: 'The current session changed.' }
   if (expired()) return { status: 'not_actionable', reason: 'Approval has expired.' }

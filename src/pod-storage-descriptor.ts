@@ -1,4 +1,9 @@
 import { AS, DCTerms, FOAF, MEETING, ODRL, RDF, SCHEMA, SIOC, UDFS, VCARD, WF } from './namespaces'
+import {
+  AI_CONNECTION_MODEL_SELECTION_ENTRY_ID_PATTERN,
+  AI_CONNECTION_MODEL_SELECTION_ID_PATTERN,
+  AI_CONNECTION_MODEL_SELECTION_STORAGE,
+} from './ai-connection-model-selection.schema'
 
 export type PodModelDescriptorSource = 'official' | 'verified-community' | 'developer' | 'user'
 export type PodModelDescriptorTrustLevel = 'high' | 'medium' | 'low'
@@ -816,6 +821,94 @@ export const aiModelDescriptor = definePodModelDescriptor({
     {
       request: 'Describe a model row inside a provider document',
       match: { id: 'openai.ttl#gpt-4o' },
+    },
+  ],
+})
+
+export const aiConnectionModelSelectionDescriptor = definePodModelDescriptor({
+  uri: UDFS.AIConnectionModelSelection,
+  version: '1.0.0',
+  source: 'official',
+  trustLevel: 'high',
+  namespace: UDFS.NAMESPACE,
+  class: UDFS.AIConnectionModelSelection,
+  resourceKind: 'ai-connection-model-selection',
+  description: 'Model selection marker for one AI connection, stored as one row per connection identity. A missing row means the adapter may use the legacy provider fallback; an existing row is the explicit selection state, and a row with no entry rows in the same document is an explicit empty selection. Selected models are separate entry resources that point back through selectionRef. This resource records selection only and carries no policy or API behavior.',
+  storage: {
+    base: AI_CONNECTION_MODEL_SELECTION_STORAGE.base,
+    resourceIdPattern: AI_CONNECTION_MODEL_SELECTION_ID_PATTERN,
+  },
+  fields: {
+    id: {
+      type: 'string',
+      predicate: UDFS.term('id'),
+      required: true,
+      description: 'Base-relative connection selection row id, for example openai-account.ttl.',
+    },
+    connectionRef: {
+      type: 'uri',
+      predicate: UDFS.connectionRef,
+      required: true,
+      description: 'Exact identity of the AI connection this selection belongs to: either a Pod credential resource IRI or a validated scope-bound host reference. Kept as an opaque URI because not every connection identity is a credential row.',
+    },
+  },
+  uniqueBy: ['id'],
+  writableFields: ['connectionRef'],
+  mergePolicy: 'upsert',
+  examples: [
+    {
+      request: 'Describe the model selection marker stored for one AI connection',
+      match: { id: 'openai-account.ttl' },
+    },
+  ],
+})
+
+export const aiConnectionModelSelectionEntryDescriptor = definePodModelDescriptor({
+  uri: UDFS.AIConnectionModelSelectionEntry,
+  version: '1.0.0',
+  source: 'official',
+  trustLevel: 'high',
+  namespace: UDFS.NAMESPACE,
+  class: UDFS.AIConnectionModelSelectionEntry,
+  resourceKind: 'ai-connection-model-selection-entry',
+  description: 'One distinct model selected for an AI connection, stored as a scalar URI row inside the connection selection document. The entry has no meaning without its marker; a marker with zero entries is an explicit empty selection. Scalar URI relations are used instead of an RDF array so each inserted model link stays an exact NamedNode.',
+  storage: {
+    base: AI_CONNECTION_MODEL_SELECTION_STORAGE.base,
+    resourceIdPattern: AI_CONNECTION_MODEL_SELECTION_ENTRY_ID_PATTERN,
+  },
+  fields: {
+    id: {
+      type: 'string',
+      predicate: UDFS.term('id'),
+      required: true,
+      description: 'Base-relative entry row id: selection document plus model key, for example openai-account.ttl#gpt-4o.',
+    },
+    selectionRef: {
+      type: 'uri',
+      predicate: UDFS.selectionRef,
+      required: true,
+      references: { resource: 'ai-connection-model-selection', key: 'id' },
+      description: 'Selection marker this entry belongs to, as a URI relation to the ai-connection-model-selection row.',
+    },
+    modelRef: {
+      type: 'uri',
+      predicate: UDFS.hasModel,
+      required: true,
+      references: { resource: 'ai-model', key: 'id' },
+      description: 'Exact ai-model resource selected for the connection, as a scalar URI relation.',
+    },
+  },
+  uniqueBy: ['id'],
+  writableFields: ['selectionRef', 'modelRef'],
+  mergePolicy: 'upsert',
+  examples: [
+    {
+      request: 'Add one selected model to an AI connection selection',
+      match: {
+        id: 'openai-account.ttl#gpt-4o',
+        selectionRef: '/settings/providers/connection-model-selections/openai-account.ttl',
+        modelRef: '/settings/providers/openai.ttl#gpt-4o',
+      },
     },
   ],
 })
@@ -1927,6 +2020,8 @@ export const officialPodModelDescriptors = [
   gatewayAccessKeyDescriptor,
   quotaSnapshotDescriptor,
   aiProviderDescriptor,
+  aiConnectionModelSelectionDescriptor,
+  aiConnectionModelSelectionEntryDescriptor,
   aiModelDescriptor,
   contactDescriptor,
   chatDescriptor,
