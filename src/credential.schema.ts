@@ -55,6 +55,8 @@ export const credentialResource = podTable("credential", {
   reauthRequired: boolean("reauthRequired").predicate(UDFS.reauthRequired).default(false),
   baseUrl: string("baseUrl").predicate(UDFS.baseUrl),
   proxyUrl: string("proxyUrl").predicate(UDFS.proxyUrl),
+  timeoutMs: integer("timeoutMs").predicate(UDFS.timeoutMs),
+  weight: integer("weight").predicate(UDFS.weight).default(1),
   label: string("label").predicate(UDFS.label),
   isDefault: boolean("isDefault").predicate(UDFS.isDefault).default(false),
   // Older credentials predate this field; keep reads optional and default new writes.

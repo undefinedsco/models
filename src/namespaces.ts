@@ -219,6 +219,8 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   model: 'model',
   displayName: 'displayName',
   proxyUrl: 'proxyUrl',
+  timeoutMs: 'timeoutMs',
+  weight: 'weight',
   hasModel: 'hasModel',
   connectionRef: 'connectionRef',
   selectionRef: 'selectionRef',

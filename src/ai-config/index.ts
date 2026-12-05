@@ -98,6 +98,8 @@ export interface AIConfigCredentialSelection {
   apiKey: string
   baseUrl?: string
   proxyUrl?: string
+  timeoutMs?: number
+  weight: number
   isDefault: boolean
 }
 
@@ -290,13 +292,37 @@ function normalizeOptionalInteger(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0
 }
 
+function normalizeOptionalPositiveInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined
+}
+
+function isCredentialAvailable(row: Partial<CredentialRow> & Record<string, unknown>, now: number): boolean {
+  const status = normalizeOptionalText(row.status)?.toLowerCase() ?? 'active'
+  if (status === 'rate_limited') {
+    const resetAt = normalizeOptionalTimestamp(row.rateLimitResetAt)
+    return resetAt > 0 && resetAt <= now
+  }
+  return status === 'active'
+}
+
 function normalizeBackendId(value?: string | null): string {
   return normalizeText(String(value ?? ''))
 }
 
-function normalizeRotationPolicy(value: unknown): string {
-  const normalized = normalizeOptionalText(value)?.toLowerCase()
-  return normalized === 'round_robin' || normalized === 'round-robin' ? 'round_robin' : 'default'
+function normalizeRotationPolicy(value: unknown) {
+  const policy = normalizeOptionalText(value)?.toLowerCase()
+  switch (policy) {
+    case 'round_robin':
+    case 'round-robin':
+    case 'least_recently_used':
+      return 'least_recently_used'
+    case 'failover':
+    case 'random':
+    case 'weighted':
+      return policy
+    default:
+      return 'default'
+  }
 }
 
 function parseBackendList(value: unknown): string[] {
@@ -557,25 +583,24 @@ export function selectAIConfigCredential(
 ): AIConfigCredentialSelection | undefined {
   const provider = normalizeAIConfigProviderId(providerId)
   if (!provider) return undefined
+  const providerRow = providerRows.find((row) => sameAIConfigProviderFamily(aiConfigProviderRowId(row), provider))
+  const rotationPolicy = normalizeRotationPolicy(options.rotationPolicy ?? providerRow?.rotationPolicy)
+  const now = Date.now()
 
   const candidates = credentialRows.filter((row) => {
     const rowProvider = normalizeOptionalText(row.provider) ?? normalizeOptionalText(row.id)
     return sameAIConfigProviderFamily(rowProvider, provider)
       && (normalizeOptionalText(row.service)?.toLowerCase() ?? 'ai') === 'ai'
-      && (normalizeOptionalText(row.status)?.toLowerCase() ?? 'active') === 'active'
+      && isCredentialAvailable(row, now)
       && Boolean(normalizeOptionalText(row.apiKey))
   })
 
   if (candidates.length === 0) return undefined
 
-  const sortByRotation = (
+  const sortByHealth = (
     left: Partial<CredentialRow> & Record<string, unknown>,
     right: Partial<CredentialRow> & Record<string, unknown>,
   ) => {
-    const leftLastUsed = normalizeOptionalTimestamp(left.lastUsedAt)
-    const rightLastUsed = normalizeOptionalTimestamp(right.lastUsedAt)
-    if (leftLastUsed !== rightLastUsed) return leftLastUsed - rightLastUsed
-
     const leftFailCount = normalizeOptionalInteger(left.failCount)
     const rightFailCount = normalizeOptionalInteger(right.failCount)
     if (leftFailCount !== rightFailCount) return leftFailCount - rightFailCount
@@ -584,12 +609,40 @@ export function selectAIConfigCredential(
       .localeCompare(normalizeAIConfigResourceId(String(right.id ?? right['@id'] ?? '')))
   }
 
-  const providerRow = providerRows.find((row) => sameAIConfigProviderFamily(aiConfigProviderRowId(row), provider))
-  const rotationPolicy = normalizeRotationPolicy(options.rotationPolicy ?? providerRow?.rotationPolicy)
-  const defaults = rotationPolicy === 'round_robin'
-    ? []
-    : candidates.filter((row) => normalizeOptionalBoolean(row.isDefault))
-  const credential = [...(defaults.length > 0 ? defaults : candidates)].sort(sortByRotation)[0]
+  const sortByRotation = (
+    left: Partial<CredentialRow> & Record<string, unknown>,
+    right: Partial<CredentialRow> & Record<string, unknown>,
+  ) => {
+    const leftLastUsed = normalizeOptionalTimestamp(left.lastUsedAt)
+    const rightLastUsed = normalizeOptionalTimestamp(right.lastUsedAt)
+    if (leftLastUsed !== rightLastUsed) return leftLastUsed - rightLastUsed
+    return sortByHealth(left, right)
+  }
+
+  const selectWeighted = () => {
+    const weighted = candidates
+      .sort(sortByHealth)
+      .map((row) => ({ row, weight: normalizeOptionalPositiveInteger(row.weight) ?? 1 }))
+    const total = weighted.reduce((sum, item) => sum + item.weight, 0)
+    let cursor = Math.random() * total
+    for (const item of weighted) {
+      cursor -= item.weight
+      if (cursor < 0) return item.row
+    }
+    return weighted[0]?.row
+  }
+
+  const credential = (() => {
+    if (rotationPolicy === 'weighted') return selectWeighted()
+    if (rotationPolicy === 'random') return candidates[Math.floor(Math.random() * candidates.length)]
+    if (rotationPolicy === 'least_recently_used') return candidates.sort(sortByRotation)[0]
+
+    const defaults = candidates.filter((row) => normalizeOptionalBoolean(row.isDefault))
+    const eligible = defaults.length > 0 ? defaults : candidates
+    return eligible.sort(rotationPolicy === 'failover' ? sortByHealth : sortByRotation)[0]
+  })()
+
+  if (!credential) return undefined
   const apiKey = normalizeOptionalText(credential.apiKey)
   if (!apiKey) return undefined
 
@@ -607,6 +660,8 @@ export function selectAIConfigCredential(
       ?? normalizeOptionalText(providerRow?.baseUrl)
       ?? getAIConfigDefaultBaseUrl(provider),
     proxyUrl: normalizeOptionalText(credential.proxyUrl) ?? normalizeOptionalText(providerRow?.proxyUrl),
+    timeoutMs: normalizeOptionalPositiveInteger(credential.timeoutMs),
+    weight: normalizeOptionalPositiveInteger(credential.weight) ?? 1,
     isDefault: normalizeOptionalBoolean(credential.isDefault),
   }
 }

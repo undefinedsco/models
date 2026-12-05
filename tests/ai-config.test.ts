@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   AIConfigRuntimeCapability,
   aiConfigSupportsRuntimeCapability,
@@ -319,6 +319,30 @@ describe('ai-config shared core', () => {
       apiKey: 'sk-older',
       isDefault: false,
     })
+  })
+
+  it('uses provider weights and returns the selected credential timeout', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    try {
+      const selected = selectAIConfigCredential('openai', [
+        { id: 'credential-a', provider: 'openai', apiKey: 'first', weight: 1 },
+        { id: 'credential-b', provider: 'openai', apiKey: 'second', weight: 3, timeoutMs: 5000 },
+      ], [{ id: 'openai', rotationPolicy: 'weighted' }])
+
+      expect(selected).toMatchObject({ credentialId: 'credential-b', weight: 3, timeoutMs: 5000 })
+    } finally {
+      random.mockRestore()
+    }
+  })
+
+  it('includes rate-limited credentials only after their reset time', () => {
+    const now = Date.now()
+    const selected = selectAIConfigCredential('openai', [
+      { id: 'credential-a', provider: 'openai', apiKey: 'first', status: 'rate_limited', rateLimitResetAt: new Date(now + 60000) },
+      { id: 'credential-b', provider: 'openai', apiKey: 'second', status: 'rate_limited', rateLimitResetAt: new Date(now - 60000) },
+    ], [{ id: 'openai', rotationPolicy: 'failover' }])
+
+    expect(selected?.credentialId).toBe('credential-b')
   })
 
   it('selects custom providers that explicitly support a backend', () => {

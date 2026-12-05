@@ -264,6 +264,16 @@ export const credentialDescriptor = definePodModelDescriptor({
       predicate: UDFS.proxyUrl,
       description: 'Proxy URL used for requests made with this credential.',
     },
+    timeoutMs: {
+      type: 'number',
+      predicate: UDFS.timeoutMs,
+      description: 'Request timeout in milliseconds for this credential.',
+    },
+    weight: {
+      type: 'number',
+      predicate: UDFS.weight,
+      description: 'Relative weight when the provider uses weighted credential rotation.',
+    },
     label: {
       type: 'string',
       predicate: UDFS.label,
@@ -383,6 +393,8 @@ export const credentialDescriptor = definePodModelDescriptor({
     'reauthRequired',
     'baseUrl',
     'proxyUrl',
+    'timeoutMs',
+    'weight',
     'label',
     'isDefault',
     'lastUsedAt',
