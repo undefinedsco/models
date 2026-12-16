@@ -412,6 +412,7 @@ export {
   type SessionUpdate,
 } from './session'
 export { sessionRepository } from './session.repository'
+export { sessionInventoryResourceId, listSessionInventory, syncSessionInventory, type SessionInventoryItem } from './session-inventory'
 
 // Approval / Audit / Grant / Inbox Notification
 export {

@@ -1,4 +1,4 @@
-import { extractPodResourceTemplateValue, object, podTable, string, timestamp, uri, id, integer } from '@undefineds.co/drizzle-solid'
+import { extractPodResourceTemplateValue, object, boolean, podTable, string, timestamp, uri, id, integer } from '@undefineds.co/drizzle-solid'
 import { DCTerms, UDFS } from '../namespaces'
 import { chatResource } from '../chat.schema'
 import { threadResource } from '../thread.schema'
@@ -83,6 +83,12 @@ export const sessionResource = podTable(
 
     // Opaque protocol/local/UI metadata only. Shared relations must be explicit URI fields.
     metadata: object('metadata').predicate(UDFS.metadata),
+    // Opaque native runtime identifiers. Device names and workspace labels are not Pod relations.
+    nativeInventoryVersion: integer('nativeInventoryVersion').predicate(UDFS.term('nativeInventoryVersion')),
+    nativeDevice: string('nativeDevice').predicate(UDFS.term('nativeDevice')),
+    nativeSessionId: string('nativeSessionId').predicate(UDFS.term('nativeSessionId')),
+    nativeWorkspaceName: string('nativeWorkspaceName').predicate(UDFS.term('nativeWorkspaceName')),
+    nativeSubagent: boolean('nativeSubagent').predicate(UDFS.term('nativeSubagent')),
 
     createdAt: timestamp('createdAt').predicate(DCTerms.created).notNull().defaultNow(),
     updatedAt: timestamp('updatedAt').predicate(DCTerms.modified).notNull().defaultNow(),
