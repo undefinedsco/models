@@ -1,4 +1,4 @@
-import { id, object, podTable, renderDefaultIdTemplate, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
+import { id, integer, object, podTable, renderDefaultIdTemplate, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
 import { DCTerms, SCHEMA, UDFS } from './namespaces'
 import { deliveryResource } from './delivery.schema'
 import { evidenceResource } from './evidence.schema'
@@ -81,6 +81,12 @@ export const reportResource = podTable(
     actor: uri('actor').predicate(DCTerms.creator),
     source: uri('source').predicate(DCTerms.source),
     metricFacts: object('metricFacts').predicate(UDFS.metricFacts),
+    specification: uri('specification').predicate(UDFS.specification),
+    specEtag: string('specEtag').predicate(UDFS.specEtag),
+    // Observation sequence within the referenced Run; not comparable across Runs.
+    specRevision: integer('specRevision').predicate(UDFS.specRevision),
+    reviewerRun: uri('reviewerRun').predicate(UDFS.reviewerRun).link(runResource),
+    evidenceDigest: string('evidenceDigest').predicate(UDFS.evidenceDigest),
     metadata: object('metadata').predicate(UDFS.metadata),
 
     createdAt: timestamp('createdAt').predicate(DCTerms.created).notNull().defaultNow(),

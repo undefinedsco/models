@@ -1,4 +1,4 @@
-import { id, object, podTable, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
+import { id, integer, object, podTable, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
 import { DCTerms, SCHEMA, UDFS } from './namespaces'
 import { deliveryResource } from './delivery.schema'
 import { issueResource } from './issue.schema'
@@ -56,6 +56,10 @@ export const evidenceResource = podTable(
     source: uri('source').predicate(DCTerms.source),
     actor: uri('actor').predicate(DCTerms.creator),
     outcome: string('outcome').predicate(UDFS.outcome),
+    specification: uri('specification').predicate(UDFS.specification),
+    specEtag: string('specEtag').predicate(UDFS.specEtag),
+    // Observation sequence within the referenced Run; not comparable across Runs.
+    specRevision: integer('specRevision').predicate(UDFS.specRevision),
     metadata: object('metadata').predicate(UDFS.metadata),
 
     createdAt: timestamp('createdAt').predicate(DCTerms.created).notNull().defaultNow(),
