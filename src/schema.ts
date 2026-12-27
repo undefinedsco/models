@@ -40,6 +40,7 @@ import { chatProjectContextResource, chatProjectMemoryResource } from './chat-pr
 import { conversationShareResource } from './conversation-share.schema'
 import { contactResource, contactTable } from './contact.schema'
 import { captureCandidateResource, captureEventResource } from './capture.schema'
+import { voiceprintResource } from './voiceprint.schema'
 import { credentialResource, credentialTable } from './credential.schema'
 import { deliveryResource, deliveryTable } from './delivery.schema'
 import { evidenceResource } from './evidence.schema'
@@ -108,6 +109,7 @@ export const solidResources = {
   issueResource,
   captureCandidateResource,
   captureEventResource,
+  voiceprintResource,
 
   // Sidecar collaboration data
   approvalResource,

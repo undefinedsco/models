@@ -360,6 +360,29 @@ export {
   type CaptureEventSourceReadDatabase,
 } from './capture.repository'
 
+// Voiceprint - Private speaker voiceprints linked to contacts
+export {
+  VoiceprintStatus,
+  voiceprintResource,
+  isVoiceprintStatus,
+  assertVoiceprintCommandAuthorization,
+  validateVoiceprint,
+  type VoiceprintStatusType,
+  type VoiceprintRow,
+  type VoiceprintInsert,
+  type VoiceprintUpdate,
+} from './voiceprint.schema'
+export {
+  voiceprintRepository,
+  buildVoiceprintInsert,
+  claimVoiceprintToContact,
+  updateVoiceprint,
+  revokeVoiceprint,
+  type VoiceprintListWhere,
+  type VoiceprintCrudDatabase,
+  type ClaimVoiceprintInput,
+} from './voiceprint.repository'
+
 // Settings - 用户设置
 export {
   settingsResource,
