@@ -162,29 +162,29 @@ export {
 } from './conversation-share.repository'
 
 export {
-  ProjectFeatureStage,
-  ProjectFeatureStatus,
+  ProjectTrackStage,
+  ProjectTrackStatus,
   SessionHealth,
-  projectFeatureResource,
-  projectFeatureTable,
-  type ProjectFeatureStageValue,
-  type ProjectFeatureStatusValue,
+  projectTrackResource,
+  projectTrackTable,
+  type ProjectTrackStageValue,
+  type ProjectTrackStatusValue,
   type SessionHealthValue,
-  type ProjectFeatureRow,
-  type ProjectFeatureInsert,
-  type ProjectFeatureUpdate,
-} from './project-feature.schema'
+  type ProjectTrackRow,
+  type ProjectTrackInsert,
+  type ProjectTrackUpdate,
+} from './project-track.schema'
 export {
-  MAX_PROJECT_FEATURE_HISTORY_SESSIONS,
-  projectFeatureRepository,
-  rotateProjectFeatureDevSession,
-  assignProjectFeatureVerifierSession,
-  type ProjectFeatureWhere,
-  type ProjectFeatureHistorySession,
-  type ProjectFeatureSessionState,
-  type RotateProjectFeatureDevSessionInput,
-  type AssignProjectFeatureVerifierSessionInput,
-} from './project-feature.repository'
+  MAX_PROJECT_TRACK_HISTORY_SESSIONS,
+  projectTrackRepository,
+  rotateProjectTrackOwnerSession,
+  assignProjectTrackReviewerSession,
+  type ProjectTrackWhere,
+  type ProjectTrackHistorySession,
+  type ProjectTrackSessionState,
+  type RotateProjectTrackOwnerSessionInput,
+  type AssignProjectTrackReviewerSessionInput,
+} from './project-track.repository'
 
 export {
   TaskStatus,

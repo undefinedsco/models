@@ -2,39 +2,39 @@ import { eq } from '@undefineds.co/drizzle-solid'
 import { definePodRepository } from './repository'
 import {
   SessionHealth,
-  projectFeatureResource,
-  type ProjectFeatureInsert,
-  type ProjectFeatureRow,
-  type ProjectFeatureUpdate,
+  projectTrackResource,
+  type ProjectTrackInsert,
+  type ProjectTrackRow,
+  type ProjectTrackUpdate,
   type SessionHealthValue,
-} from './project-feature.schema'
+} from './project-track.schema'
 
-export const MAX_PROJECT_FEATURE_HISTORY_SESSIONS = 50
+export const MAX_PROJECT_TRACK_HISTORY_SESSIONS = 50
 
-export interface ProjectFeatureWhere extends Record<string, unknown> {
+export interface ProjectTrackWhere extends Record<string, unknown> {
   workspace?: string
 }
 
-export interface ProjectFeatureHistorySession {
+export interface ProjectTrackHistorySession {
   sessionRef: string
-  role: 'dev' | 'verifier'
+  role: 'owner' | 'reviewer'
   label: string | null
   archivedAt: string
   note: string | null
 }
 
-export interface ProjectFeatureSessionState {
-  devSessionRef?: string | null
-  devSessionLabel?: string | null
-  devSessionHealth?: string | null
-  verifierSessionRef?: string | null
-  verifierSessionLabel?: string | null
+export interface ProjectTrackSessionState {
+  ownerSessionRef?: string | null
+  ownerSessionLabel?: string | null
+  ownerSessionHealth?: string | null
+  reviewerSessionRef?: string | null
+  reviewerSessionLabel?: string | null
   handoffSummary?: string | null
   metadata?: Record<string, unknown> | null
   updatedAt?: Date | null
 }
 
-export interface RotateProjectFeatureDevSessionInput {
+export interface RotateProjectTrackOwnerSessionInput {
   sessionRef: string
   label?: string | null
   health?: SessionHealthValue
@@ -43,25 +43,25 @@ export interface RotateProjectFeatureDevSessionInput {
   now?: Date
 }
 
-export interface AssignProjectFeatureVerifierSessionInput {
+export interface AssignProjectTrackReviewerSessionInput {
   sessionRef: string
   label?: string | null
   now?: Date
 }
 
-export const projectFeatureRepository = definePodRepository<
-  typeof projectFeatureResource,
-  ProjectFeatureRow,
-  ProjectFeatureInsert,
-  ProjectFeatureUpdate,
-  ProjectFeatureWhere
+export const projectTrackRepository = definePodRepository<
+  typeof projectTrackResource,
+  ProjectTrackRow,
+  ProjectTrackInsert,
+  ProjectTrackUpdate,
+  ProjectTrackWhere
 >({
-  namespace: 'project-feature',
-  resource: projectFeatureResource,
+  namespace: 'project-track',
+  resource: projectTrackResource,
   defaultSort: { field: 'updatedAt', direction: 'desc' },
   searchableFields: ['title', 'summary'],
   filter: ({ filters }) => filters?.workspace
-    ? eq(projectFeatureResource.workspace, filters.workspace)
+    ? eq(projectTrackResource.workspace, filters.workspace)
     : undefined,
 })
 
@@ -112,21 +112,21 @@ function assertDistinctSessionRef(
 }
 
 /**
- * Rotates a feature's Dev session immutably:
- * 1. Validates and trims `next.sessionRef`, then enforces `Dev !== Verifier`
+ * Rotates a track's owner session immutably:
+ * 1. Validates and trims `next.sessionRef`, then enforces `owner !== reviewer`
  *    using canonicalized URL comparison.
- * 2. Archives the previous `devSessionRef` (if any) into `metadata.historySessions`
- *    (capped at `MAX_PROJECT_FEATURE_HISTORY_SESSIONS`).
- * 3. Updates Dev session fields, preserves or replaces `handoffSummary`, and
+ * 2. Archives the previous `ownerSessionRef` (if any) into `metadata.historySessions`
+ *    (capped at `MAX_PROJECT_TRACK_HISTORY_SESSIONS`).
+ * 3. Updates owner session fields, preserves or replaces `handoffSummary`, and
  *    refreshes `updatedAt`.
  */
-export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionState>(
+export function rotateProjectTrackOwnerSession<T extends ProjectTrackSessionState>(
   current: T,
-  next: RotateProjectFeatureDevSessionInput,
-): Omit<T, 'devSessionRef' | 'devSessionLabel' | 'devSessionHealth' | 'handoffSummary' | 'metadata' | 'updatedAt'> & {
-  devSessionRef: string
-  devSessionLabel: string | null
-  devSessionHealth: SessionHealthValue
+  next: RotateProjectTrackOwnerSessionInput,
+): Omit<T, 'ownerSessionRef' | 'ownerSessionLabel' | 'ownerSessionHealth' | 'handoffSummary' | 'metadata' | 'updatedAt'> & {
+  ownerSessionRef: string
+  ownerSessionLabel: string | null
+  ownerSessionHealth: SessionHealthValue
   handoffSummary: string | null
   metadata: Record<string, unknown> | null
   updatedAt: Date
@@ -134,37 +134,37 @@ export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionSt
   const nextSessionRef = normalizeSessionRef(next.sessionRef)
   assertDistinctSessionRef(
     nextSessionRef,
-    current.verifierSessionRef,
-    `Dev session must be distinct from verifier session: ${nextSessionRef}`,
+    current.reviewerSessionRef,
+    `Owner session must be distinct from reviewer session: ${nextSessionRef}`,
   )
 
   const now = next.now ?? new Date()
   let nextMetadata: Record<string, unknown> | null = preserveMetadata(current.metadata)
-  const previousDevSessionRef = current.devSessionRef?.trim()
+  const previousOwnerSessionRef = current.ownerSessionRef?.trim()
 
-  if (previousDevSessionRef) {
+  if (previousOwnerSessionRef) {
     const baseMetadata = cloneMetadata(current.metadata)
     const existingHistory = Array.isArray(baseMetadata.historySessions)
       ? baseMetadata.historySessions
       : []
-    const archivedEntry: ProjectFeatureHistorySession = {
-      sessionRef: previousDevSessionRef,
-      role: 'dev',
-      label: current.devSessionLabel ?? null,
+    const archivedEntry: ProjectTrackHistorySession = {
+      sessionRef: previousOwnerSessionRef,
+      role: 'owner',
+      label: current.ownerSessionLabel ?? null,
       archivedAt: now.toISOString(),
       note: next.note ?? null,
     }
     baseMetadata.historySessions = [...existingHistory, archivedEntry].slice(
-      -MAX_PROJECT_FEATURE_HISTORY_SESSIONS,
+      -MAX_PROJECT_TRACK_HISTORY_SESSIONS,
     )
     nextMetadata = baseMetadata
   }
 
   return {
     ...current,
-    devSessionRef: nextSessionRef,
-    devSessionLabel: next.label ?? null,
-    devSessionHealth: next.health ?? SessionHealth.WARM,
+    ownerSessionRef: nextSessionRef,
+    ownerSessionLabel: next.label ?? null,
+    ownerSessionHealth: next.health ?? SessionHealth.WARM,
     handoffSummary: next.handoffSummary !== undefined
       ? next.handoffSummary
       : (current.handoffSummary ?? null),
@@ -174,32 +174,32 @@ export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionSt
 }
 
 /**
- * Assigns a feature's Verifier session immutably:
- * 1. Validates and trims `next.sessionRef`, then enforces `Verifier !== Dev`
+ * Assigns a track's reviewer session immutably:
+ * 1. Validates and trims `next.sessionRef`, then enforces `reviewer !== owner`
  *    using canonicalized URL comparison.
  * 2. Preserves existing `metadata`.
  * 3. Refreshes `updatedAt`.
  */
-export function assignProjectFeatureVerifierSession<T extends ProjectFeatureSessionState>(
+export function assignProjectTrackReviewerSession<T extends ProjectTrackSessionState>(
   current: T,
-  next: AssignProjectFeatureVerifierSessionInput,
-): Omit<T, 'verifierSessionRef' | 'verifierSessionLabel' | 'metadata' | 'updatedAt'> & {
-  verifierSessionRef: string
-  verifierSessionLabel: string | null
+  next: AssignProjectTrackReviewerSessionInput,
+): Omit<T, 'reviewerSessionRef' | 'reviewerSessionLabel' | 'metadata' | 'updatedAt'> & {
+  reviewerSessionRef: string
+  reviewerSessionLabel: string | null
   metadata: Record<string, unknown> | null
   updatedAt: Date
 } {
   const nextSessionRef = normalizeSessionRef(next.sessionRef)
   assertDistinctSessionRef(
     nextSessionRef,
-    current.devSessionRef,
-    `Verifier session must be distinct from dev session: ${nextSessionRef}`,
+    current.ownerSessionRef,
+    `Reviewer session must be distinct from owner session: ${nextSessionRef}`,
   )
 
   return {
     ...current,
-    verifierSessionRef: nextSessionRef,
-    verifierSessionLabel: next.label ?? null,
+    reviewerSessionRef: nextSessionRef,
+    reviewerSessionLabel: next.label ?? null,
     metadata: preserveMetadata(current.metadata),
     updatedAt: next.now ?? new Date(),
   }

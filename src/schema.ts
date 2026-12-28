@@ -37,7 +37,7 @@ import {
 } from './ai-connection-model-selection.schema'
 import { chatResource, chatTable } from './chat.schema'
 import { chatProjectContextResource, chatProjectMemoryResource } from './chat-project.schema'
-import { projectFeatureResource, projectFeatureTable } from './project-feature.schema'
+import { projectTrackResource, projectTrackTable } from './project-track.schema'
 import { conversationShareResource } from './conversation-share.schema'
 import { contactResource, contactTable } from './contact.schema'
 import { captureCandidateResource, captureEventResource } from './capture.schema'
@@ -73,7 +73,7 @@ export const solidResources = {
   chatResource,
   chatProjectContextResource,
   chatProjectMemoryResource,
-  projectFeatureResource,
+  projectTrackResource,
   conversationShareResource,
   sessionResource,
   threadResource,
@@ -126,7 +126,7 @@ export const solidResources = {
 export const solidSchema = {
   solidProfileTable,
   contactTable,
-  projectFeatureTable,
+  projectTrackTable,
   agentTable,
   skillTable,
   chatTable,
