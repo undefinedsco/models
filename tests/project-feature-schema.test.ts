@@ -15,6 +15,7 @@ import {
   solidSchema,
   type ProjectFeatureHistorySession,
   type ProjectFeatureRow,
+  type ProjectFeatureUpdate,
 } from '../src'
 
 function columnsOf(resource: unknown): Record<string, any> {
@@ -237,6 +238,37 @@ describe('projectFeature resource', () => {
       sessionRef: verifierRef,
       label: 'Conflicting',
     })).toThrow(/verifier/i)
+    expect(() => rotateProjectFeatureDevSession(current, {
+      sessionRef: `  ${verifierRef}  `,
+    })).toThrow(/verifier/i)
+    expect(() => rotateProjectFeatureDevSession(current, {
+      sessionRef: 'HTTPS://POD.EXAMPLE:443/.data/sessions/verifier-1.ttl',
+    })).toThrow(/verifier/i)
+    expect(() => rotateProjectFeatureDevSession(current, {
+      sessionRef: '',
+    })).toThrow(/non-empty/i)
+    expect(() => rotateProjectFeatureDevSession(current, {
+      sessionRef: '   ',
+    })).toThrow(/non-empty/i)
+  })
+
+  it('trims valid session refs before storing and produces ProjectFeatureUpdate-compatible results', () => {
+    const now = new Date('2026-12-28T05:00:00.000Z')
+    const current = featureRow()
+
+    const rotated = rotateProjectFeatureDevSession(current, {
+      sessionRef: '  https://pod.example/.data/sessions/dev-trimmed.ttl  ',
+      label: 'Trimmed Dev',
+      now,
+    }) satisfies ProjectFeatureUpdate
+    expect(rotated.devSessionRef).toBe('https://pod.example/.data/sessions/dev-trimmed.ttl')
+
+    const assigned = assignProjectFeatureVerifierSession(rotated, {
+      sessionRef: '  https://pod.example/.data/sessions/verifier-trimmed.ttl  ',
+      label: 'Trimmed Verifier',
+      now,
+    }) satisfies ProjectFeatureUpdate
+    expect(assigned.verifierSessionRef).toBe('https://pod.example/.data/sessions/verifier-trimmed.ttl')
   })
 
   it('assigns verifier session immutably while preserving metadata and enforcing Dev !== Verifier', () => {
@@ -266,6 +298,18 @@ describe('projectFeature resource', () => {
       label: 'Same as dev',
       now: t2,
     })).toThrow(/dev/i)
+    expect(() => assignProjectFeatureVerifierSession(current, {
+      sessionRef: `  ${devRef}  `,
+    })).toThrow(/dev/i)
+    expect(() => assignProjectFeatureVerifierSession(current, {
+      sessionRef: 'HTTPS://POD.EXAMPLE:443/.data/sessions/dev-1.ttl',
+    })).toThrow(/dev/i)
+    expect(() => assignProjectFeatureVerifierSession(current, {
+      sessionRef: '',
+    })).toThrow(/non-empty/i)
+    expect(() => assignProjectFeatureVerifierSession(current, {
+      sessionRef: '   ',
+    })).toThrow(/non-empty/i)
 
     const assigned = assignProjectFeatureVerifierSession(current, {
       sessionRef: 'https://pod.example/.data/sessions/verifier-1.ttl',

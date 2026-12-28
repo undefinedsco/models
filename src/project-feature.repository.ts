@@ -83,9 +83,38 @@ function preserveMetadata(metadata: Record<string, unknown> | null | undefined):
   return cloneMetadata(metadata)
 }
 
+function normalizeSessionRef(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) {
+    throw new Error('Session ref must be a non-empty string')
+  }
+  return trimmed
+}
+
+function canonicalizeSessionRef(raw: string): string {
+  const trimmed = raw.trim()
+  try {
+    return new URL(trimmed).href
+  } catch {
+    return trimmed
+  }
+}
+
+function assertDistinctSessionRef(
+  nextSessionRef: string,
+  otherSessionRef: string | null | undefined,
+  errorMessage: string,
+): void {
+  if (!otherSessionRef?.trim()) return
+  if (canonicalizeSessionRef(nextSessionRef) === canonicalizeSessionRef(otherSessionRef)) {
+    throw new Error(errorMessage)
+  }
+}
+
 /**
  * Rotates a feature's Dev session immutably:
- * 1. Enforces `Dev !== Verifier`.
+ * 1. Validates and trims `next.sessionRef`, then enforces `Dev !== Verifier`
+ *    using canonicalized URL comparison.
  * 2. Archives the previous `devSessionRef` (if any) into `metadata.historySessions`
  *    (capped at `MAX_PROJECT_FEATURE_HISTORY_SESSIONS`).
  * 3. Updates Dev session fields, preserves or replaces `handoffSummary`, and
@@ -102,20 +131,24 @@ export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionSt
   metadata: Record<string, unknown> | null
   updatedAt: Date
 } {
-  if (current.verifierSessionRef && next.sessionRef === current.verifierSessionRef) {
-    throw new Error(`Dev session must be distinct from verifier session: ${next.sessionRef}`)
-  }
+  const nextSessionRef = normalizeSessionRef(next.sessionRef)
+  assertDistinctSessionRef(
+    nextSessionRef,
+    current.verifierSessionRef,
+    `Dev session must be distinct from verifier session: ${nextSessionRef}`,
+  )
 
   const now = next.now ?? new Date()
   let nextMetadata: Record<string, unknown> | null = preserveMetadata(current.metadata)
+  const previousDevSessionRef = current.devSessionRef?.trim()
 
-  if (current.devSessionRef) {
+  if (previousDevSessionRef) {
     const baseMetadata = cloneMetadata(current.metadata)
     const existingHistory = Array.isArray(baseMetadata.historySessions)
       ? baseMetadata.historySessions
       : []
     const archivedEntry: ProjectFeatureHistorySession = {
-      sessionRef: current.devSessionRef,
+      sessionRef: previousDevSessionRef,
       role: 'dev',
       label: current.devSessionLabel ?? null,
       archivedAt: now.toISOString(),
@@ -129,7 +162,7 @@ export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionSt
 
   return {
     ...current,
-    devSessionRef: next.sessionRef,
+    devSessionRef: nextSessionRef,
     devSessionLabel: next.label ?? null,
     devSessionHealth: next.health ?? SessionHealth.WARM,
     handoffSummary: next.handoffSummary !== undefined
@@ -142,7 +175,8 @@ export function rotateProjectFeatureDevSession<T extends ProjectFeatureSessionSt
 
 /**
  * Assigns a feature's Verifier session immutably:
- * 1. Enforces `Verifier !== Dev`.
+ * 1. Validates and trims `next.sessionRef`, then enforces `Verifier !== Dev`
+ *    using canonicalized URL comparison.
  * 2. Preserves existing `metadata`.
  * 3. Refreshes `updatedAt`.
  */
@@ -155,13 +189,16 @@ export function assignProjectFeatureVerifierSession<T extends ProjectFeatureSess
   metadata: Record<string, unknown> | null
   updatedAt: Date
 } {
-  if (current.devSessionRef && next.sessionRef === current.devSessionRef) {
-    throw new Error(`Verifier session must be distinct from dev session: ${next.sessionRef}`)
-  }
+  const nextSessionRef = normalizeSessionRef(next.sessionRef)
+  assertDistinctSessionRef(
+    nextSessionRef,
+    current.devSessionRef,
+    `Verifier session must be distinct from dev session: ${nextSessionRef}`,
+  )
 
   return {
     ...current,
-    verifierSessionRef: next.sessionRef,
+    verifierSessionRef: nextSessionRef,
     verifierSessionLabel: next.label ?? null,
     metadata: preserveMetadata(current.metadata),
     updatedAt: next.now ?? new Date(),
