@@ -122,6 +122,7 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   CaptureCandidate: 'CaptureCandidate',
   CaptureEvent: 'CaptureEvent',
   Voiceprint: 'Voiceprint',
+  ProjectFeature: 'ProjectFeature',
   AuditEntry: 'AuditEntry',
   AutonomyGrant: 'AutonomyGrant',
   Idea: 'Idea',
@@ -529,6 +530,16 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   sampleCount: 'sampleCount',
   confidenceScore: 'confidenceScore',
   lastMatchedAt: 'lastMatchedAt',
+
+  // ProjectFeature (Roadmap & SuperAgent session ownership)
+  roadmapStage: 'roadmapStage',
+  repos: 'repos',
+  devSessionRef: 'devSessionRef',
+  devSessionLabel: 'devSessionLabel',
+  devSessionHealth: 'devSessionHealth',
+  verifierSessionRef: 'verifierSessionRef',
+  verifierSessionLabel: 'verifierSessionLabel',
+  handoffSummary: 'handoffSummary',
 })
 
 export const UDFS_NAMESPACE = UDFS.NAMESPACE

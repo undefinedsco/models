@@ -162,6 +162,31 @@ export {
 } from './conversation-share.repository'
 
 export {
+  ProjectFeatureStage,
+  ProjectFeatureStatus,
+  SessionHealth,
+  projectFeatureResource,
+  projectFeatureTable,
+  type ProjectFeatureStageValue,
+  type ProjectFeatureStatusValue,
+  type SessionHealthValue,
+  type ProjectFeatureRow,
+  type ProjectFeatureInsert,
+  type ProjectFeatureUpdate,
+} from './project-feature.schema'
+export {
+  MAX_PROJECT_FEATURE_HISTORY_SESSIONS,
+  projectFeatureRepository,
+  rotateProjectFeatureDevSession,
+  assignProjectFeatureVerifierSession,
+  type ProjectFeatureWhere,
+  type ProjectFeatureHistorySession,
+  type ProjectFeatureSessionState,
+  type RotateProjectFeatureDevSessionInput,
+  type AssignProjectFeatureVerifierSessionInput,
+} from './project-feature.repository'
+
+export {
   TaskStatus,
   taskResource,
   taskTable,
