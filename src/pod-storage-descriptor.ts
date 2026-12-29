@@ -1727,6 +1727,35 @@ export const repositoryDescriptor = definePodModelDescriptor({
   examples: [{ request: 'Register a source repository', match: { id: 'linx.ttl' } }],
 })
 
+export const workCopyDescriptor = definePodModelDescriptor({
+  uri: UDFS.WorkCopy,
+  version: '1.0.0',
+  source: 'official',
+  trustLevel: 'high',
+  namespace: UDFS.NAMESPACE,
+  class: UDFS.WorkCopy,
+  resourceKind: 'work-copy',
+  description: 'Lifecycle record of one task\'s working copy of a repository. Never records local paths; those stay on the executing device.',
+  storage: exactIdStorage('/.data/work-copies/'),
+  fields: {
+    id: idField,
+    task: { type: 'uri', predicate: UDFS.task, required: true, references: { resource: 'task', key: 'id' }, description: 'Task this copy belongs to.' },
+    repository: { type: 'uri', predicate: UDFS.repository, required: true, references: { resource: 'repository', key: 'id' }, description: 'Source repository.' },
+    device: { type: 'string', predicate: UDFS.executionDevice, required: true, description: 'Opaque id of the device holding the copy.' },
+    runner: { type: 'string', predicate: UDFS.runner, description: 'Runner reference, e.g. acp:claude.' },
+    accountLabel: { type: 'string', predicate: UDFS.accountLabel, description: 'Account name used; never a credential.' },
+    status: { type: 'string', predicate: UDFS.status, required: true, description: 'preparing, ready, changes_saved, reclaimed or failed.' },
+    baseRef: { type: 'string', predicate: UDFS.baseRef, description: 'Baseline as requested.' },
+    baseCommit: { type: 'string', predicate: UDFS.baseCommit, description: 'Commit SHA pinned at preparation.' },
+    failureCode: { type: 'string', predicate: UDFS.lastFailureCode, description: 'Short failure category; never raw error text.' },
+    reclaimedAt: { type: 'timestamp', predicate: UDFS.reclaimedAt, description: 'Reclaim time.' },
+  },
+  uniqueBy: ['id'],
+  writableFields: ['task', 'repository', 'device', 'runner', 'accountLabel', 'status', 'baseRef', 'baseCommit', 'failureCode', 'reclaimedAt'],
+  mergePolicy: 'upsert',
+  examples: [{ request: 'Record a prepared working copy for a task', match: { id: 'copy_1.ttl' } }],
+})
+
 export const taskDescriptor = definePodModelDescriptor({
   uri: UDFS.Task,
   version: '1.0.0',
@@ -1747,8 +1776,7 @@ export const taskDescriptor = definePodModelDescriptor({
     workspace: { type: 'uri', predicate: UDFS.workspace, required: true, description: 'Workspace URI.' },
     repository: { type: 'uri', predicate: UDFS.repository, references: { resource: 'repository', key: 'id' }, description: 'Source repository resource the task works in.' },
     baseRef: { type: 'string', predicate: UDFS.baseRef, description: 'Baseline as requested: branch name or commit SHA.' },
-    baseCommit: { type: 'string', predicate: UDFS.baseCommit, description: 'Commit SHA pinned when the working copy was prepared.' },
-    accountLabel: { type: 'string', predicate: UDFS.accountLabel, description: 'User-chosen account name; never a credential.' },
+    accountLabel: { type: 'string', predicate: UDFS.accountLabel, description: 'Account name the requester asked for; never a credential.' },
     status: { type: 'string', predicate: UDFS.status, description: 'Task lifecycle status.' },
     priority: { type: 'string', predicate: UDFS.priority, description: 'Priority.' },
     dueAt: { type: 'timestamp', predicate: UDFS.dueAt, description: 'Deadline, independent of execution scheduling.' },
@@ -1761,7 +1789,7 @@ export const taskDescriptor = definePodModelDescriptor({
   uniqueBy: ['id'],
   writableFields: [
     'title', 'instruction', 'prompt', 'issue', 'message', 'workspace',
-    'repository', 'baseRef', 'baseCommit', 'accountLabel',
+    'repository', 'baseRef', 'accountLabel',
     'status', 'priority', 'dueAt', 'completedAt', 'notes', 'assignedTo', 'source', 'metadata',
   ],
   mergePolicy: 'upsert',
@@ -2061,6 +2089,7 @@ export const officialPodModelDescriptors = [
   ideaDescriptor,
   issueDescriptor,
   repositoryDescriptor,
+  workCopyDescriptor,
   taskDescriptor,
   scheduleDescriptor,
   automationRuleDescriptor,

@@ -10,6 +10,11 @@ import {
   solidResources,
   taskDescriptor,
   taskResource,
+  workCopyDescriptor,
+  workCopyResource,
+  WorkCopyStatus,
+  type WorkCopyInsert,
+  type WorkCopyRow,
   type RepositoryInsert,
   type SessionInsert,
   type TaskInsert,
@@ -41,7 +46,6 @@ describe('worker workspace schema', () => {
     const expected = {
       repository: UDFS.repository,
       baseRef: UDFS.baseRef,
-      baseCommit: UDFS.baseCommit,
       accountLabel: UDFS.accountLabel,
     }
     for (const [field, predicate] of Object.entries(expected)) {
@@ -50,6 +54,7 @@ describe('worker workspace schema', () => {
       expect((taskDescriptor.fields as any)[field].predicate).toBe(predicate)
       expect(taskDescriptor.writableFields).toContain(field)
     }
+    expect(columnsOf(taskResource).baseCommit).toBeUndefined()
     // Local paths and device limits must never be modelled.
     for (const name of ['path', 'localPath', 'cwd', 'prepareCommand']) {
       expect(columnsOf(taskResource)[name]).toBeUndefined()
@@ -73,13 +78,12 @@ describe('worker workspace schema', () => {
       ...legacyTask,
       repository: 'https://pod.example/.data/repositories/linx.ttl',
       baseRef: 'main',
-      baseCommit: 'a'.repeat(40),
       accountLabel: 'company',
     }
     expect(legacyTask.repository).toBeUndefined()
     expect(legacySession.accountLabel).toBeUndefined()
     expect(repository.defaultBranch).toBeUndefined()
-    expect(full.baseCommit).toHaveLength(40)
+    expect(full.baseRef).toBe('main')
     // Legacy ids are untouched by the new fields.
     expect(taskResource.buildId({ id: 'index.ttl#mine' })).toBe('index.ttl#mine')
   })
@@ -90,5 +94,78 @@ describe('worker workspace schema', () => {
     expect(WorkerAction.TEST).toBe(UDFS.testAction)
     expect(new Set(WORKER_ACTIONS).size).toBe(3)
     for (const action of WORKER_ACTIONS) expect(action).toMatch(/^https?:\/\//)
+  })
+
+  describe('workCopy', () => {
+    const expected = {
+      task: UDFS.task,
+      repository: UDFS.repository,
+      device: UDFS.executionDevice,
+      runner: UDFS.runner,
+      accountLabel: UDFS.accountLabel,
+      status: UDFS.status,
+      baseRef: UDFS.baseRef,
+      baseCommit: UDFS.baseCommit,
+      failureCode: UDFS.lastFailureCode,
+      reclaimedAt: UDFS.reclaimedAt,
+    }
+
+    it('is registered with predicates matching its descriptor', () => {
+      expect((solidResources as any).workCopyResource).toBe(workCopyResource)
+      expect(workCopyResource.resolveUri('c1.ttl')).toBe('/.data/work-copies/c1.ttl')
+      for (const [field, predicate] of Object.entries(expected)) {
+        expect(predicateOf(workCopyResource, field)).toBe(predicate)
+        expect((workCopyDescriptor.fields as any)[field].predicate).toBe(predicate)
+        expect(workCopyDescriptor.writableFields).toContain(field)
+      }
+    })
+
+    it('requires only task, repository, device and status; the rest is optional', () => {
+      const required = ['task', 'repository', 'device', 'status']
+      for (const field of Object.keys(expected)) {
+        expect(isRequired(workCopyResource, field), field).toBe(required.includes(field))
+      }
+      const minimal: WorkCopyInsert = {
+        task: 'https://pod.example/.data/task/index.ttl#t1',
+        repository: 'https://pod.example/.data/repositories/linx.ttl',
+        device: 'device-1',
+      }
+      expect(minimal.runner).toBeUndefined()
+      expect(minimal.baseCommit).toBeUndefined()
+      expect(minimal.reclaimedAt).toBeUndefined()
+      expect(columnsOf(workCopyResource).status.options?.defaultValue).toBe(WorkCopyStatus.PREPARING)
+    })
+
+    it('round-trips a full row through the typed shape', () => {
+      const row = {
+        id: 'c1.ttl',
+        task: 'https://pod.example/.data/task/index.ttl#t1',
+        repository: 'https://pod.example/.data/repositories/linx.ttl',
+        device: 'device-1',
+        runner: 'acp:claude',
+        accountLabel: 'company',
+        status: WorkCopyStatus.CHANGES_SAVED,
+        baseRef: 'main',
+        baseCommit: 'a'.repeat(40),
+        failureCode: null,
+        createdAt: new Date('2026-12-29T00:00:00Z'),
+        updatedAt: new Date('2026-12-29T01:00:00Z'),
+        reclaimedAt: null,
+      } as WorkCopyRow
+      const copy = JSON.parse(JSON.stringify(row))
+      expect(copy).toMatchObject({ runner: 'acp:claude', baseCommit: 'a'.repeat(40), status: 'changes_saved' })
+    })
+
+    it('has exactly the five documented statuses', () => {
+      expect(Object.values(WorkCopyStatus).sort()).toEqual(
+        ['changes_saved', 'failed', 'preparing', 'ready', 'reclaimed'])
+    })
+
+    it('never models local paths or device limits', () => {
+      for (const name of ['path', 'localPath', 'cwd', 'directory', 'sourceDir', 'prepareCommand', 'maxCopies', 'diskLimit', 'error']) {
+        expect(columnsOf(workCopyResource)[name], name).toBeUndefined()
+        expect((workCopyDescriptor.fields as any)[name], name).toBeUndefined()
+      }
+    })
   })
 })

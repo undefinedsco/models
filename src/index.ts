@@ -193,6 +193,15 @@ export {
   type RepositoryUpdate,
 } from './repository.schema'
 
+export {
+  WorkCopyStatus,
+  workCopyResource,
+  type WorkCopyStatusValue,
+  type WorkCopyRow,
+  type WorkCopyInsert,
+  type WorkCopyUpdate,
+} from './work-copy.schema'
+
 export { WorkerAction, WORKER_ACTIONS, type WorkerActionValue } from './worker-action'
 
 export {
@@ -833,6 +842,7 @@ export {
   scheduleDescriptor,
   sessionDescriptor,
   repositoryDescriptor,
+  workCopyDescriptor,
   taskDescriptor,
   threadDescriptor,
   type PodModelDescriptor,

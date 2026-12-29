@@ -407,6 +407,10 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   defaultBranch: 'defaultBranch',
   baseRef: 'baseRef',
   baseCommit: 'baseCommit',
+  // WorkCopy: per-task working copy lifecycle and where it was prepared.
+  WorkCopy: 'WorkCopy',
+  executionDevice: 'executionDevice',
+  reclaimedAt: 'reclaimedAt',
   // Permission action for running a repository's tests (odrl has no equivalent).
   testAction: 'testAction',
   container: 'container',

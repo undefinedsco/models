@@ -179,14 +179,14 @@ container metadata document.
 
 The Workspace `.meta` should link to the Repository metadata resource and store:
 
-- local path/cwd as literal values
+- ~~local path/cwd as literal values~~ (no longer used; see WorkCopy below)
 - current branch/ref as snapshot literal values
 - current commit SHA as literal value
 - dirty state
 - runtime-safe workspace metadata
 
 Workspace URI should be an internal Pod container URI. Local paths are
-machine-local facts and should be literals, not resource identities.
+machine-local facts and are not stored in the Pod (see WorkCopy).
 
 ### Session
 
@@ -230,20 +230,54 @@ at launch/completion.
 
 ## Worker Repository, Baseline, Account and Actions
 
-Task may reference a Repository (`udfs:repository`) and carry a baseline
-(`udfs:baseRef`, a branch name or commit SHA as requested) and, once the working
-copy is prepared, the pinned commit (`udfs:baseCommit`). All three are optional;
-tasks without them stay valid. Task and Session may carry `udfs:accountLabel`,
-the user-chosen account name (never a credential). The harness of a Session is
-`udfs:sessionTool` (`Session.tool`).
+Task may reference a Repository (`udfs:repository`), the baseline as requested
+(`udfs:baseRef`, a branch name or commit SHA) and the account it asked for
+(`udfs:accountLabel`, a user-chosen name, never a credential). All optional.
+Session carries `udfs:accountLabel` for the account actually used; it does not
+change when the session is resumed. The harness of a Session is `Session.tool`.
+
+### WorkCopy
+
+`WorkCopy` (`/.data/work-copies/{key}.ttl`) is one task's working copy of a
+repository on one device. `Task.workspace` / `Run.workspace` are unchanged.
+
+| Field | Predicate | Notes |
+|---|---|---|
+| `task`, `repository` | `udfs:task`, `udfs:repository` | required links |
+| `device` | `udfs:executionDevice` | required, opaque device id |
+| `runner` | `udfs:runner` | same format as `Run.runner`, e.g. `acp:claude` |
+| `accountLabel` | `udfs:accountLabel` | account used |
+| `status` | `udfs:status` | see below |
+| `baseRef`, `baseCommit` | `udfs:baseRef`, `udfs:baseCommit` | requested baseline; SHA pinned at preparation |
+| `failureCode` | `udfs:lastFailureCode` | short category only, never raw error text |
+| `createdAt`, `updatedAt`, `reclaimedAt` | `dcterms:created`, `dcterms:modified`, `udfs:reclaimedAt` | |
+
+Status values and allowed transitions (enforced by the runtime, not by models):
+
+```text
+preparing     -> ready | failed
+ready         -> changes_saved | failed
+changes_saved -> reclaimed
+failed        -> reclaimed   (only if nothing needs saving)
+```
+
+- `reclaimed` is only reachable from `changes_saved`, or from `failed` when the
+  copy never held changes. A `ready` copy whose changes are not saved must not
+  be reclaimed; it stays `ready` (or becomes `failed` with a code) until the
+  user acts. `reclaimed` is terminal and sets `reclaimedAt`.
+- `baseCommit` is written once, when leaving `preparing`.
+
+No local path is stored anywhere in the Pod. Earlier text above that places the
+local path/cwd in Workspace `.meta` is no longer used: no code in models or xpod
+reads or writes it, and local paths stay device-local.
+
+### Actions
 
 `WorkerAction` defines the action IRIs for `grantResource.action` when a Worker
 acts on a repository (`grantResource.target`): `read` = `odrl:read`,
 `edit` = `odrl:modify`, `test` = `udfs:testAction`. Only vocabulary lives in
-models; decisions belong to the runtime.
-
-Device limits, prepare commands, source directories and local paths are
-device-local and are not modelled in the Pod.
+models; decisions belong to the runtime. Device limits, prepare commands and
+source directories are device-local and not modelled.
 
 ## Branch / Ref Modeling
 

@@ -39,9 +39,9 @@ export const taskResource = podTable(
     repository: uri('repository').predicate(UDFS.repository).link(repositoryResource),
     // Baseline as the requester wrote it: a branch name or a commit SHA.
     baseRef: string('baseRef').predicate(UDFS.baseRef),
-    // Commit SHA pinned when the working copy was prepared; written once.
-    baseCommit: string('baseCommit').predicate(UDFS.baseCommit),
-    // User-chosen account name (not a credential). Credentials stay on the device.
+    // Account name the requester asked for (user-chosen, not a credential). The
+    // account actually used is recorded on Session / WorkCopy; the pinned commit
+    // lives on WorkCopy.
     accountLabel: string('accountLabel').predicate(UDFS.accountLabel),
 
     status: string('status').predicate(UDFS.status).notNull().default(TaskStatus.OPEN),
