@@ -228,6 +228,23 @@ Workspace metadata. If a Session needs reproducible audit, record a
 `workspaceSnapshot` URI/hash that points to the Workspace metadata snapshot used
 at launch/completion.
 
+## Worker Repository, Baseline, Account and Actions
+
+Task may reference a Repository (`udfs:repository`) and carry a baseline
+(`udfs:baseRef`, a branch name or commit SHA as requested) and, once the working
+copy is prepared, the pinned commit (`udfs:baseCommit`). All three are optional;
+tasks without them stay valid. Task and Session may carry `udfs:accountLabel`,
+the user-chosen account name (never a credential). The harness of a Session is
+`udfs:sessionTool` (`Session.tool`).
+
+`WorkerAction` defines the action IRIs for `grantResource.action` when a Worker
+acts on a repository (`grantResource.target`): `read` = `odrl:read`,
+`edit` = `odrl:modify`, `test` = `udfs:testAction`. Only vocabulary lives in
+models; decisions belong to the runtime.
+
+Device limits, prepare commands, source directories and local paths are
+device-local and are not modelled in the Pod.
+
 ## Branch / Ref Modeling
 
 Branch should be recorded on Workspace metadata, but it should not be a

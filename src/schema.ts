@@ -38,6 +38,7 @@ import {
 import { chatResource, chatTable } from './chat.schema'
 import { chatProjectContextResource, chatProjectMemoryResource } from './chat-project.schema'
 import { projectTrackResource, projectTrackTable } from './project-track.schema'
+import { repositoryResource } from './repository.schema'
 import { conversationShareResource } from './conversation-share.schema'
 import { contactResource, contactTable } from './contact.schema'
 import { captureCandidateResource, captureEventResource } from './capture.schema'
@@ -74,6 +75,7 @@ export const solidResources = {
   chatProjectContextResource,
   chatProjectMemoryResource,
   projectTrackResource,
+  repositoryResource,
   conversationShareResource,
   sessionResource,
   threadResource,

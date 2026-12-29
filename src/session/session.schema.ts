@@ -74,7 +74,10 @@ export const sessionResource = podTable(
     thread: uri('thread').predicate(UDFS.inThread).link(threadResource),
 
     status: string('status').predicate(UDFS.sessionStatus).notNull().default('active'),
+    // Harness identifier (e.g. claude, codex, pi); reused rather than adding a second field.
     tool: string('tool').predicate(UDFS.sessionTool),
+    // User-chosen account name this session is pinned to (not a credential).
+    accountLabel: string('accountLabel').predicate(UDFS.accountLabel),
     tokenUsage: integer('tokenUsage').predicate(UDFS.tokenUsage).default(0),
     messages: uri('messages').predicate(UDFS.message).array(),
 

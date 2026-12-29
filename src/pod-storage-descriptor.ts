@@ -1705,6 +1705,28 @@ export const issueDescriptor = definePodModelDescriptor({
   ],
 })
 
+export const repositoryDescriptor = definePodModelDescriptor({
+  uri: UDFS.Repository,
+  version: '1.0.0',
+  source: 'official',
+  trustLevel: 'high',
+  namespace: UDFS.NAMESPACE,
+  class: UDFS.Repository,
+  resourceKind: 'repository',
+  description: 'Source repository identity. Remotes live in metadata; device-local paths and limits are never stored in the Pod.',
+  storage: exactIdStorage('/.data/repositories/'),
+  fields: {
+    id: idField,
+    title: { type: 'string', predicate: DCTerms.title, required: true, description: 'Display name.' },
+    defaultBranch: { type: 'string', predicate: UDFS.defaultBranch, description: 'Default branch name.' },
+    metadata: { type: 'json', predicate: UDFS.metadata, description: 'Opaque adapter metadata such as provider and remotes.' },
+  },
+  uniqueBy: ['id'],
+  writableFields: ['title', 'defaultBranch', 'metadata'],
+  mergePolicy: 'upsert',
+  examples: [{ request: 'Register a source repository', match: { id: 'linx.ttl' } }],
+})
+
 export const taskDescriptor = definePodModelDescriptor({
   uri: UDFS.Task,
   version: '1.0.0',
@@ -1723,6 +1745,10 @@ export const taskDescriptor = definePodModelDescriptor({
     issue: { type: 'uri', predicate: UDFS.issue, references: { resource: 'issue', key: 'id' }, description: 'Originating issue.' },
     message: { type: 'uri', predicate: UDFS.message, description: 'Message that produced this task.' },
     workspace: { type: 'uri', predicate: UDFS.workspace, required: true, description: 'Workspace URI.' },
+    repository: { type: 'uri', predicate: UDFS.repository, references: { resource: 'repository', key: 'id' }, description: 'Source repository resource the task works in.' },
+    baseRef: { type: 'string', predicate: UDFS.baseRef, description: 'Baseline as requested: branch name or commit SHA.' },
+    baseCommit: { type: 'string', predicate: UDFS.baseCommit, description: 'Commit SHA pinned when the working copy was prepared.' },
+    accountLabel: { type: 'string', predicate: UDFS.accountLabel, description: 'User-chosen account name; never a credential.' },
     status: { type: 'string', predicate: UDFS.status, description: 'Task lifecycle status.' },
     priority: { type: 'string', predicate: UDFS.priority, description: 'Priority.' },
     dueAt: { type: 'timestamp', predicate: UDFS.dueAt, description: 'Deadline, independent of execution scheduling.' },
@@ -1735,6 +1761,7 @@ export const taskDescriptor = definePodModelDescriptor({
   uniqueBy: ['id'],
   writableFields: [
     'title', 'instruction', 'prompt', 'issue', 'message', 'workspace',
+    'repository', 'baseRef', 'baseCommit', 'accountLabel',
     'status', 'priority', 'dueAt', 'completedAt', 'notes', 'assignedTo', 'source', 'metadata',
   ],
   mergePolicy: 'upsert',
@@ -2001,7 +2028,8 @@ export const sessionDescriptor = definePodModelDescriptor({
     chat: { type: 'uri', predicate: UDFS.conversation, references: { resource: 'chat', key: 'id' }, description: 'Related chat.' },
     thread: { type: 'uri', predicate: UDFS.inThread, references: { resource: 'thread', key: 'id' }, description: 'Related thread.' },
     status: { type: 'string', predicate: UDFS.sessionStatus, description: 'Session lifecycle status.' },
-    tool: { type: 'string', predicate: UDFS.sessionTool, description: 'Runtime tool or backend.' },
+    tool: { type: 'string', predicate: UDFS.sessionTool, description: 'Runtime tool or backend (harness identifier).' },
+    accountLabel: { type: 'string', predicate: UDFS.accountLabel, description: 'User-chosen account name this session is pinned to; never a credential.' },
     tokenUsage: { type: 'number', predicate: UDFS.tokenUsage, description: 'Token usage.' },
     messages: { type: 'uri', predicate: UDFS.message, array: true, description: 'Messages in this session.' },
     policy: { type: 'uri', predicate: UDFS.policy, description: 'Policy resource.' },
@@ -2010,7 +2038,7 @@ export const sessionDescriptor = definePodModelDescriptor({
     archivedAt: { type: 'timestamp', predicate: UDFS.archivedAt, description: 'Archive timestamp.' },
   },
   uniqueBy: ['id'],
-  writableFields: ['owner', 'chat', 'thread', 'status', 'tool', 'tokenUsage', 'messages', 'policy', 'policyVersion', 'metadata', 'archivedAt'],
+  writableFields: ['owner', 'chat', 'thread', 'status', 'tool', 'accountLabel', 'tokenUsage', 'messages', 'policy', 'policyVersion', 'metadata', 'archivedAt'],
   mergePolicy: 'upsert',
   examples: [{ request: 'Record a worker runtime session', match: { id: '2026/05/28/sess_1.ttl' } }],
 })
@@ -2032,6 +2060,7 @@ export const officialPodModelDescriptors = [
   conversationShareDescriptor,
   ideaDescriptor,
   issueDescriptor,
+  repositoryDescriptor,
   taskDescriptor,
   scheduleDescriptor,
   automationRuleDescriptor,
