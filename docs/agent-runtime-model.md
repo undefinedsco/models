@@ -265,6 +265,8 @@ failed        -> reclaimed   (only if nothing needs saving)
   copy never held changes. A `ready` copy whose changes are not saved must not
   be reclaimed; it stays `ready` (or becomes `failed` with a code) until the
   user acts. `reclaimed` is terminal and sets `reclaimedAt`.
+- `changes_saved` means nothing in the copy is unsaved. A copy the runtime has
+  verified to be unchanged, such as a read-only task's, enters it directly.
 - `baseCommit` is written once, when leaving `preparing`.
 
 No local path is stored anywhere in the Pod. Earlier text above that places the
