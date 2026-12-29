@@ -187,6 +187,24 @@ export {
 } from './project-track.repository'
 
 export {
+  repositoryResource,
+  type RepositoryRow,
+  type RepositoryInsert,
+  type RepositoryUpdate,
+} from './repository.schema'
+
+export {
+  WorkCopyStatus,
+  workCopyResource,
+  type WorkCopyStatusValue,
+  type WorkCopyRow,
+  type WorkCopyInsert,
+  type WorkCopyUpdate,
+} from './work-copy.schema'
+
+export { WorkerAction, WORKER_ACTIONS, type WorkerActionValue } from './worker-action'
+
+export {
   TaskStatus,
   taskResource,
   taskTable,
@@ -823,6 +841,8 @@ export {
   runStepDescriptor,
   scheduleDescriptor,
   sessionDescriptor,
+  repositoryDescriptor,
+  workCopyDescriptor,
   taskDescriptor,
   threadDescriptor,
   type PodModelDescriptor,

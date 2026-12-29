@@ -123,6 +123,7 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   CaptureEvent: 'CaptureEvent',
   Voiceprint: 'Voiceprint',
   ProjectTrack: 'ProjectTrack',
+  Repository: 'Repository',
   AuditEntry: 'AuditEntry',
   AutonomyGrant: 'AutonomyGrant',
   Idea: 'Idea',
@@ -401,6 +402,17 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   videoModel: 'videoModel',
   chatType: 'chatType',
   workspace: 'workspace',
+  // Source repository identity and a task's baseline in it (literals only; no local paths).
+  repository: 'repository',
+  defaultBranch: 'defaultBranch',
+  baseRef: 'baseRef',
+  baseCommit: 'baseCommit',
+  // WorkCopy: per-task working copy lifecycle and where it was prepared.
+  WorkCopy: 'WorkCopy',
+  executionDevice: 'executionDevice',
+  reclaimedAt: 'reclaimedAt',
+  // Permission action for running a repository's tests (odrl has no equivalent).
+  testAction: 'testAction',
   container: 'container',
   policyRef: 'policyRef',
   policyVersion: 'policyVersion',
