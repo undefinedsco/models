@@ -162,6 +162,49 @@ export {
 } from './conversation-share.repository'
 
 export {
+  ProjectTrackStage,
+  ProjectTrackStatus,
+  SessionHealth,
+  projectTrackResource,
+  projectTrackTable,
+  type ProjectTrackStageValue,
+  type ProjectTrackStatusValue,
+  type SessionHealthValue,
+  type ProjectTrackRow,
+  type ProjectTrackInsert,
+  type ProjectTrackUpdate,
+} from './project-track.schema'
+export {
+  MAX_PROJECT_TRACK_HISTORY_SESSIONS,
+  projectTrackRepository,
+  rotateProjectTrackOwnerSession,
+  assignProjectTrackReviewerSession,
+  type ProjectTrackWhere,
+  type ProjectTrackHistorySession,
+  type ProjectTrackSessionState,
+  type RotateProjectTrackOwnerSessionInput,
+  type AssignProjectTrackReviewerSessionInput,
+} from './project-track.repository'
+
+export {
+  repositoryResource,
+  type RepositoryRow,
+  type RepositoryInsert,
+  type RepositoryUpdate,
+} from './repository.schema'
+
+export {
+  WorkCopyStatus,
+  workCopyResource,
+  type WorkCopyStatusValue,
+  type WorkCopyRow,
+  type WorkCopyInsert,
+  type WorkCopyUpdate,
+} from './work-copy.schema'
+
+export { WorkerAction, WORKER_ACTIONS, type WorkerActionValue } from './worker-action'
+
+export {
   TaskStatus,
   taskResource,
   taskTable,
@@ -808,6 +851,8 @@ export {
   runStepDescriptor,
   scheduleDescriptor,
   sessionDescriptor,
+  repositoryDescriptor,
+  workCopyDescriptor,
   taskDescriptor,
   threadDescriptor,
   type PodModelDescriptor,

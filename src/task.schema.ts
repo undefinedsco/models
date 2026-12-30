@@ -1,5 +1,6 @@
 import { id, object, podTable, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
 import { DCTerms, UDFS } from './namespaces'
+import { repositoryResource } from './repository.schema'
 
 export type TaskStatusType = 'open' | 'ready' | 'active' | 'blocked' | 'completed' | 'failed' | 'cancelled'
 
@@ -32,6 +33,16 @@ export const taskResource = podTable(
     issue: uri('issue').predicate(UDFS.issue).link('issue'),
     message: uri('message').predicate(UDFS.message),
     workspace: uri('workspace').predicate(UDFS.workspace).notNull(),
+
+    // Source repository the task works in, plus where to start from. Optional:
+    // tasks without a repository keep working. Local paths never appear here.
+    repository: uri('repository').predicate(UDFS.repository).link(repositoryResource),
+    // Baseline as the requester wrote it: a branch name or a commit SHA.
+    baseRef: string('baseRef').predicate(UDFS.baseRef),
+    // Account name the requester asked for (user-chosen, not a credential). The
+    // account actually used is recorded on Session / WorkCopy; the pinned commit
+    // lives on WorkCopy.
+    accountLabel: string('accountLabel').predicate(UDFS.accountLabel),
 
     status: string('status').predicate(UDFS.status).notNull().default(TaskStatus.OPEN),
     priority: string('priority').predicate(UDFS.priority),
