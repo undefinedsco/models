@@ -36,6 +36,11 @@ describe('session schema', () => {
     expect(columns.messages).toBeDefined()
     expect(columns.messageResources).toBeUndefined()
     expect(columns.metadata).toBeDefined()
+    expect(columns.nativeInventoryVersion).toBeDefined()
+    expect(columns.nativeDevice).toBeDefined()
+    expect(columns.nativeSessionId).toBeDefined()
+    expect(columns.nativeWorkspaceName).toBeDefined()
+    expect(columns.nativeSubagent).toBeDefined()
   })
 
   it('keeps the Pod storage contract explicit in source', () => {
