@@ -16,6 +16,7 @@ export type EvidenceKindType =
   | 'review_finding'
   | 'migration_note'
   | 'manual_observation'
+  | 'decision_material'
 
 export const EvidenceKind = {
   TEST: 'test',
@@ -27,6 +28,8 @@ export const EvidenceKind = {
   REVIEW_FINDING: 'review_finding',
   MIGRATION_NOTE: 'migration_note',
   MANUAL_OBSERVATION: 'manual_observation',
+  /** What a decision was based on, written before it was made. `about` is the Approval, which alone holds the verdict. */
+  DECISION_MATERIAL: 'decision_material',
 } as const
 
 /**
