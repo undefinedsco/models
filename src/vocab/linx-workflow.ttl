@@ -185,7 +185,7 @@ udfs:stepType a rdf:Property ;
 udfs:evidenceKind a rdf:Property ;
   rdfs:label "evidence kind" ;
   rdfs:range rdfs:Literal ;
-  rdfs:comment "Evidence category such as test, runtime_log, diff, artifact, pod_projection, user_validation, review_finding, migration_note, or manual_observation." .
+  rdfs:comment "Evidence category such as test, runtime_log, diff, artifact, pod_projection, user_validation, review_finding, migration_note, manual_observation, or decision_material." .
 
 udfs:reportKind a rdf:Property ;
   rdfs:label "report kind" ;
