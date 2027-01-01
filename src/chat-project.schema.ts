@@ -29,6 +29,7 @@ export const chatProjectContextResource = podTable('chatProjectContext', {
   namespace: UDFS,
 })
 
+/** @deprecated Use `noteResource` with `about` set to the workspace. */
 export const chatProjectMemoryResource = podTable('chatProjectMemory', {
   id: id('id').default((key: string | undefined) => key ? chatProjectMemoryResourceId(key) : ''),
   workspace: uri('workspace').predicate(UDFS.workspace).notNull(),
