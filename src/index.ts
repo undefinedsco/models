@@ -306,6 +306,16 @@ export {
 } from './run.schema'
 
 export {
+  acknowledgeSpecification,
+  isSpecificationAcknowledged,
+  observeSpecification,
+  readRunSpecification,
+  sameSpecificationVersion,
+  type RunSpecification,
+  type SpecificationVersion,
+} from './specification-revision'
+
+export {
   dateParts,
   parentDir,
   resourceKey,

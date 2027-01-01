@@ -57,6 +57,8 @@ const identityDbUrl = path.join(runtimeRoot, 'identity.sqlite')
 const baseUrl = `http://127.0.0.1:${gatewayPort}/`
 
 const runtime = await startXpodRuntime({
+  // Account creation, the WebID and OIDC must share the advertised loopback origin.
+  baseUrl,
   mode: 'local',
   open: true,
   authMode: 'allow-all',

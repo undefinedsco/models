@@ -6,6 +6,8 @@
     "rootDir": "."
   },
   "include": [
+    "src/n3.d.ts",
+    "tests/specification-*.test.ts",
     "tests/pod-storage-descriptor.types.test.ts",
     "tests/file-reader-notes.types.test.ts",
     "tests/file-reader-notes-schema.types.test.ts"

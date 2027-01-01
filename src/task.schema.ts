@@ -51,6 +51,9 @@ export const taskResource = podTable(
     notes: text('notes').predicate(DCTerms.description),
     assignedTo: uri('assignedTo').predicate(UDFS.assignedTo),
     source: uri('source').predicate(DCTerms.source),
+    specification: uri('specification').predicate(UDFS.specification),
+    workKey: string('workKey').predicate(UDFS.workKey),
+    workDigest: string('workDigest').predicate(UDFS.workDigest),
     metadata: object('metadata').predicate(UDFS.metadata),
 
     createdAt: timestamp('createdAt').predicate(DCTerms.created).notNull().defaultNow(),

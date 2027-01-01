@@ -1,4 +1,4 @@
-import { id, object, podTable, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
+import { boolean, id, object, podTable, string, text, timestamp, uri } from '@undefineds.co/drizzle-solid'
 import { AS, DCTerms, UDFS } from './namespaces'
 import { chatResource } from './chat.schema'
 import { threadResource } from './thread.schema'
@@ -67,6 +67,8 @@ export const deliveryResource = podTable(
     payload: object('payload').predicate(UDFS.payload),
     projection: object('projection').predicate(UDFS.projection),
     projectedRole: string('projectedRole').predicate(UDFS.projectedRole),
+    leaseExpiresAt: timestamp('leaseExpiresAt').predicate(UDFS.leaseExpiresAt),
+    recoveryPending: boolean('recoveryPending').predicate(UDFS.recoveryPending),
     // Opaque protocol/local/UI metadata only. Shared relations must be explicit URI fields.
     metadata: object('metadata').predicate(UDFS.metadata),
     error: text('error').predicate(UDFS.error),

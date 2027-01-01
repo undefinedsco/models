@@ -1,4 +1,4 @@
-import { id, object, podTable, string, timestamp, uri } from '@undefineds.co/drizzle-solid'
+import { id, integer, object, podTable, string, timestamp, uri } from '@undefineds.co/drizzle-solid'
 import { DCTerms, UDFS } from './namespaces'
 import { deliveryResource } from './delivery.schema'
 import { taskResource } from './task.schema'
@@ -69,6 +69,13 @@ export const runResource = podTable(
     heartbeatAt: timestamp('heartbeatAt').predicate(UDFS.heartbeatAt),
     cancelRequestedAt: timestamp('cancelRequestedAt').predicate(UDFS.cancelRequestedAt),
     error: string('error').predicate(UDFS.error),
+    specification: uri('specification').predicate(UDFS.specification),
+    specEtag: string('specEtag').predicate(UDFS.specEtag),
+    // Observation sequence within this Run; not comparable across Runs.
+    specRevision: integer('specRevision').predicate(UDFS.specRevision),
+    // Only the trusted execution host may update successful acknowledgement.
+    acknowledgedSpecEtag: string('acknowledgedSpecEtag').predicate(UDFS.acknowledgedSpecEtag),
+    acknowledgedSpecRevision: integer('acknowledgedSpecRevision').predicate(UDFS.acknowledgedSpecRevision),
     // Opaque protocol/local/UI metadata only. Shared relations must be explicit URI fields.
     metadata: object('metadata').predicate(UDFS.metadata),
 

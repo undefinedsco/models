@@ -425,6 +425,16 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   runner: 'runner',
   prompt: 'prompt',
   externalRunId: 'externalRunId',
+  workKey: 'workKey',
+  workDigest: 'workDigest',
+  recoveryPending: 'recoveryPending',
+  reviewerRun: 'reviewerRun',
+  evidenceDigest: 'evidenceDigest',
+  specification: 'specification',
+  specEtag: 'specEtag',
+  specRevision: 'specRevision',
+  acknowledgedSpecEtag: 'acknowledgedSpecEtag',
+  acknowledgedSpecRevision: 'acknowledgedSpecRevision',
   // CSS/OIDC credentials issued to a client: the external client identifier and
   // where that credential is in effect (client application id and device id).
   clientCredentialId: 'clientCredentialId',
