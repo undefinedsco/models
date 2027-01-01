@@ -1421,54 +1421,6 @@ export const messageDescriptor = definePodModelDescriptor({
   examples: [{ request: 'Append a message under a team chat', match: { id: 'chat/team/2026/06/14/messages.ttl#msg_1' } }],
 })
 
-export const chatProjectContextDescriptor = definePodModelDescriptor({
-  uri: UDFS.ChatProjectContext,
-  version: '1.0.0',
-  source: 'official',
-  trustLevel: 'high',
-  namespace: UDFS.NAMESPACE,
-  class: UDFS.ChatProjectContext,
-  resourceKind: 'chat-project-context',
-  description: 'Workspace-scoped instructions and explicit memory-use preference shared by related chat threads.',
-  storage: exactIdStorage('/.data/chat-projects/'),
-  fields: {
-    id: idField,
-    workspace: { type: 'uri', predicate: UDFS.workspace, required: true, description: 'Workspace URI that owns this context.' },
-    instructions: { type: 'text', predicate: UDFS.systemMessage, description: 'User-maintained project instructions.' },
-    memoryEnabled: { type: 'boolean', predicate: UDFS.memoryEnabled, description: 'Whether explicit project memories may be injected into model context.' },
-    createdAt: { type: 'timestamp', predicate: DCTerms.created, description: 'Creation timestamp.' },
-    updatedAt: { type: 'timestamp', predicate: DCTerms.modified, description: 'Last modification timestamp.' },
-  },
-  uniqueBy: ['id'],
-  writableFields: ['workspace', 'instructions', 'memoryEnabled', 'createdAt', 'updatedAt'],
-  mergePolicy: 'upsert',
-  examples: [{ request: 'Save shared instructions for a workspace', match: { id: 'workspace-key.ttl' } }],
-})
-
-export const chatProjectMemoryDescriptor = definePodModelDescriptor({
-  uri: UDFS.ProjectMemory,
-  version: '1.0.0',
-  source: 'official',
-  trustLevel: 'high',
-  namespace: UDFS.NAMESPACE,
-  class: UDFS.ProjectMemory,
-  resourceKind: 'chat-project-memory',
-  description: 'One user-approved, workspace-scoped memory entry with optional message provenance.',
-  storage: exactIdStorage('/.data/chat-project-memories/'),
-  fields: {
-    id: idField,
-    workspace: { type: 'uri', predicate: UDFS.workspace, required: true, description: 'Workspace URI that owns this memory.' },
-    text: { type: 'text', predicate: SCHEMA.text, required: true, description: 'Explicit memory text.' },
-    sourceMessage: { type: 'uri', predicate: UDFS.sourceMessage, description: 'Optional source message URI.' },
-    createdAt: { type: 'timestamp', predicate: DCTerms.created, description: 'Creation timestamp.' },
-    updatedAt: { type: 'timestamp', predicate: DCTerms.modified, description: 'Last modification timestamp.' },
-  },
-  uniqueBy: ['id'],
-  writableFields: ['workspace', 'text', 'sourceMessage', 'createdAt', 'updatedAt'],
-  mergePolicy: 'upsert',
-  examples: [{ request: 'Remember an explicit project fact', match: { id: 'memory-id.ttl' } }],
-})
-
 export const conversationShareDescriptor = definePodModelDescriptor({
   uri: UDFS.ConversationShare,
   version: '1.0.0',
@@ -2043,8 +1995,6 @@ export const officialPodModelDescriptors = [
   chatDescriptor,
   threadDescriptor,
   messageDescriptor,
-  chatProjectContextDescriptor,
-  chatProjectMemoryDescriptor,
   conversationShareDescriptor,
   ideaDescriptor,
   issueDescriptor,

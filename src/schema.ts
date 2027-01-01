@@ -36,7 +36,6 @@ import {
   aiConnectionModelSelectionResource,
 } from './ai-connection-model-selection.schema'
 import { chatResource, chatTable } from './chat.schema'
-import { chatProjectContextResource, chatProjectMemoryResource } from './chat-project.schema'
 import { projectTrackResource, projectTrackTable } from './project-track.schema'
 import { repositoryResource } from './repository.schema'
 import { workCopyResource } from './work-copy.schema'
@@ -75,8 +74,6 @@ export const solidResources = {
   agentResource,
   skillResource,
   chatResource,
-  chatProjectContextResource,
-  chatProjectMemoryResource,
   projectTrackResource,
   repositoryResource,
   workCopyResource,

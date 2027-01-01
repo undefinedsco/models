@@ -124,30 +124,6 @@ export {
 export { messageRepository, type MessageListWhere } from './message.repository'
 
 export {
-  chatProjectContextResource,
-  chatProjectMemoryResource,
-  chatProjectContextResourceId,
-  chatProjectMemoryResourceId,
-  type ChatProjectContextRow,
-  type ChatProjectContextInsert,
-  type ChatProjectContextUpdate,
-  type ChatProjectMemoryRow,
-  type ChatProjectMemoryInsert,
-  type ChatProjectMemoryUpdate,
-} from './chat-project.schema'
-export {
-  chatProjectContextRepository,
-  chatProjectMemoryRepository,
-  emptyChatProjectContext,
-  readChatProjectContext,
-  writeChatProjectContext,
-  reconcileChatProjectContext,
-  type ReconcileChatProjectContextInput,
-  type ChatProjectContextSnapshot,
-  type ChatProjectMemoryEntry,
-  type ChatProjectWhere,
-} from './chat-project.repository'
-export {
   conversationShareResource,
   conversationShareResourceId,
   type ConversationShareRow,
@@ -825,8 +801,6 @@ export {
   approvalDescriptor,
   automationRuleDescriptor,
   chatDescriptor,
-  chatProjectContextDescriptor,
-  chatProjectMemoryDescriptor,
   conversationShareDescriptor,
   contactDescriptor,
   credentialDescriptor,
