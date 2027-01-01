@@ -40,6 +40,7 @@ import { chatProjectContextResource, chatProjectMemoryResource } from './chat-pr
 import { projectTrackResource, projectTrackTable } from './project-track.schema'
 import { repositoryResource } from './repository.schema'
 import { workCopyResource } from './work-copy.schema'
+import { superAgentBindingResource } from './superagent-binding.schema'
 import { conversationShareResource } from './conversation-share.schema'
 import { contactResource, contactTable } from './contact.schema'
 import { captureCandidateResource, captureEventResource } from './capture.schema'
@@ -78,6 +79,7 @@ export const solidResources = {
   projectTrackResource,
   repositoryResource,
   workCopyResource,
+  superAgentBindingResource,
   conversationShareResource,
   sessionResource,
   threadResource,
