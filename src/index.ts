@@ -202,6 +202,22 @@ export {
   type WorkCopyUpdate,
 } from './work-copy.schema'
 
+export {
+  SuperAgentAlignmentStatus,
+  SuperAgentBindingRole,
+  SuperAgentBindingStatus,
+  superAgentBindingResource,
+  superAgentBindingResourceId,
+  superAgentBindingTable,
+  type SuperAgentAlignmentStatusValue,
+  type SuperAgentBindingInsert,
+  type SuperAgentBindingRoleValue,
+  type SuperAgentBindingRow,
+  type SuperAgentBindingStatusValue,
+  type SuperAgentBindingUpdate,
+} from './superagent-binding.schema'
+export { superAgentBindingRepository } from './superagent-binding.repository'
+
 export { WorkerAction, WORKER_ACTIONS, type WorkerActionValue } from './worker-action'
 
 export {
@@ -843,6 +859,7 @@ export {
   sessionDescriptor,
   repositoryDescriptor,
   workCopyDescriptor,
+  superAgentBindingDescriptor,
   taskDescriptor,
   threadDescriptor,
   type PodModelDescriptor,
