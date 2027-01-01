@@ -36,14 +36,14 @@ import {
   aiConnectionModelSelectionResource,
 } from './ai-connection-model-selection.schema'
 import { chatResource, chatTable } from './chat.schema'
-import { chatProjectContextResource, chatProjectMemoryResource } from './chat-project.schema'
 import { projectTrackResource, projectTrackTable } from './project-track.schema'
 import { repositoryResource } from './repository.schema'
 import { workCopyResource } from './work-copy.schema'
+import { noteResource } from './note.schema'
+import { wikiPageResource } from './wiki-page.schema'
 import { superAgentBindingResource } from './superagent-binding.schema'
 import { conversationShareResource } from './conversation-share.schema'
 import { contactResource, contactTable } from './contact.schema'
-import { captureCandidateResource, captureEventResource } from './capture.schema'
 import { voiceprintResource } from './voiceprint.schema'
 import { credentialResource, credentialTable } from './credential.schema'
 import { deliveryResource, deliveryTable } from './delivery.schema'
@@ -74,11 +74,11 @@ export const solidResources = {
   agentResource,
   skillResource,
   chatResource,
-  chatProjectContextResource,
-  chatProjectMemoryResource,
   projectTrackResource,
   repositoryResource,
   workCopyResource,
+  noteResource,
+  wikiPageResource,
   superAgentBindingResource,
   conversationShareResource,
   sessionResource,
@@ -115,8 +115,6 @@ export const solidResources = {
   settingsResource,
   ideaResource,
   issueResource,
-  captureCandidateResource,
-  captureEventResource,
   voiceprintResource,
 
   // Sidecar collaboration data

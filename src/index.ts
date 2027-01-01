@@ -124,30 +124,6 @@ export {
 export { messageRepository, type MessageListWhere } from './message.repository'
 
 export {
-  chatProjectContextResource,
-  chatProjectMemoryResource,
-  chatProjectContextResourceId,
-  chatProjectMemoryResourceId,
-  type ChatProjectContextRow,
-  type ChatProjectContextInsert,
-  type ChatProjectContextUpdate,
-  type ChatProjectMemoryRow,
-  type ChatProjectMemoryInsert,
-  type ChatProjectMemoryUpdate,
-} from './chat-project.schema'
-export {
-  chatProjectContextRepository,
-  chatProjectMemoryRepository,
-  emptyChatProjectContext,
-  readChatProjectContext,
-  writeChatProjectContext,
-  reconcileChatProjectContext,
-  type ReconcileChatProjectContextInput,
-  type ChatProjectContextSnapshot,
-  type ChatProjectMemoryEntry,
-  type ChatProjectWhere,
-} from './chat-project.repository'
-export {
   conversationShareResource,
   conversationShareResourceId,
   type ConversationShareRow,
@@ -201,6 +177,27 @@ export {
   type WorkCopyInsert,
   type WorkCopyUpdate,
 } from './work-copy.schema'
+
+export {
+  NOTE_KIND,
+  NoteStatus,
+  noteRepository,
+  noteResource,
+  type NoteStatusValue,
+  type NoteRow,
+  type NoteInsert,
+  type NoteUpdate,
+} from './note.schema'
+
+export {
+  WikiPageStatus,
+  wikiPageRepository,
+  wikiPageResource,
+  type WikiPageStatusValue,
+  type WikiPageRow,
+  type WikiPageInsert,
+  type WikiPageUpdate,
+} from './wiki-page.schema'
 
 export {
   SuperAgentAlignmentStatus,
@@ -391,33 +388,6 @@ export {
   type StarredSyncConfig,
   type SourceModule,
 } from './favorite'
-
-// Capture - Secretary capture candidates and decision ledger
-export {
-  CaptureCandidateStatus,
-  CaptureDecision,
-  captureCandidateResource,
-  captureEventResource,
-  type CaptureCandidateStatusType,
-  type CaptureConfidenceType,
-  type CaptureDecisionType,
-  type CaptureCandidateRow,
-  type CaptureCandidateInsert,
-  type CaptureCandidateUpdate,
-  type CaptureEventRow,
-  type CaptureEventInsert,
-  type CaptureEventUpdate,
-} from './capture.schema'
-export {
-  captureCandidateRepository,
-  captureEventRepository,
-  hasCaptureForSource,
-  listCaptureEventsBySource,
-  type CaptureCandidateListWhere,
-  type CaptureDuplicateCheckInput,
-  type CaptureEventListWhere,
-  type CaptureEventSourceReadDatabase,
-} from './capture.repository'
 
 // Voiceprint - Private speaker voiceprints linked to contacts
 export {
@@ -830,11 +800,7 @@ export {
   aiProviderDescriptor,
   approvalDescriptor,
   automationRuleDescriptor,
-  captureCandidateDescriptor,
-  captureEventDescriptor,
   chatDescriptor,
-  chatProjectContextDescriptor,
-  chatProjectMemoryDescriptor,
   conversationShareDescriptor,
   contactDescriptor,
   credentialDescriptor,
@@ -859,6 +825,7 @@ export {
   sessionDescriptor,
   repositoryDescriptor,
   workCopyDescriptor,
+  wikiPageDescriptor,
   superAgentBindingDescriptor,
   taskDescriptor,
   threadDescriptor,

@@ -4,7 +4,6 @@ import {
   VoiceprintVocab,
   assertVoiceprintCommandAuthorization,
   buildVoiceprintInsert,
-  captureCandidateResource,
   claimVoiceprintToContact,
   contactResource,
   revokeVoiceprint,
@@ -97,7 +96,7 @@ describe('voiceprint resource', () => {
     expect(voiceprintResource.resolveUri('vp_1.ttl')).toBe('/.data/voiceprints/vp_1.ttl')
   })
 
-  it('maps vocab predicates and links contact to contactResource without clashing with capture confidence', () => {
+  it('maps vocab predicates and links contact to contactResource without clashing with the textual confidence', () => {
     expect(predicateOf(voiceprintResource, 'contact')).toBe(VoiceprintVocab.contact)
     expect(VoiceprintVocab.contact).toBe(UDFS.hasContact)
     expect(columnsOf(voiceprintResource).contact.getLinkTable?.()).toBe(contactResource)
@@ -111,16 +110,15 @@ describe('voiceprint resource', () => {
     expect(predicateOf(voiceprintResource, 'embeddingHash')).toBe(UDFS.embeddingHash)
     expect(predicateOf(voiceprintResource, 'sampleCount')).toBe(UDFS.sampleCount)
     expect(predicateOf(voiceprintResource, 'confidence')).toBe(UDFS.confidenceScore)
-    expect(predicateOf(voiceprintResource, 'confidence')).not.toBe(predicateOf(captureCandidateResource, 'confidence'))
+    expect(predicateOf(voiceprintResource, 'confidence')).not.toBe(UDFS.confidence)
     expect(predicateOf(voiceprintResource, 'lastMatchedAt')).toBe(UDFS.lastMatchedAt)
     expect(predicateOf(voiceprintResource, 'createdAt')).toBe(DCTerms.created)
     expect(predicateOf(voiceprintResource, 'updatedAt')).toBe(DCTerms.modified)
   })
 
-  it('reuses existing speech and capture resources rather than duplicating them', () => {
+  it('reuses existing speech resources rather than duplicating them', () => {
     expect(solidResources.speechRecognitionModelResource).toBe(speechRecognitionModelResource)
     expect(solidResources.speechSynthesisModelResource).toBe(speechSynthesisModelResource)
-    expect(solidResources.captureCandidateResource).toBe(captureCandidateResource)
   })
 
   it('defines safe defaults for unclaimed non-owner voiceprints', () => {
