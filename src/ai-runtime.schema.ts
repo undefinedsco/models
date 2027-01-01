@@ -12,6 +12,7 @@ export const aiConfigResource = podTable('aiConfig', {
   embeddingModel: uri('embeddingModel').predicate(UDFS.embeddingModel).link(aiModelResource),
   indexerModel: uri('indexerModel').predicate(UDFS.indexerModel).link(aiModelResource),
   rerankerModel: uri('rerankerModel').predicate(UDFS.rerankerModel).link(aiModelResource),
+  decisionModel: uri('decisionModel').predicate(UDFS.decisionModel).link(aiModelResource),
   ocrEnabled: boolean('ocrEnabled').predicate(UDFS.ocrEnabled).default(true),
   automaticOcr: boolean('automaticOcr').predicate(UDFS.automaticOcr).default(true),
   imageRecognition: boolean('imageRecognition').predicate(UDFS.imageRecognition).default(true),

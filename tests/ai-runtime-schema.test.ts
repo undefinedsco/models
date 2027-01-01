@@ -145,6 +145,7 @@ describe('AI runtime resources', () => {
       'embeddingModel',
       'indexerModel',
       'rerankerModel',
+      'decisionModel',
       'ocrEnabled',
       'automaticOcr',
       'imageRecognition',
@@ -279,6 +280,7 @@ describe('AI runtime resources', () => {
     expect(predicateOf(aiModelResource, 'pricingInput')).toBe(UDFS.pricingInput)
     expect(predicateOf(aiModelResource, 'pricingOutput')).toBe(UDFS.pricingOutput)
     expect(predicateOf(aiConfigResource, 'embeddingModel')).toBe(UDFS.embeddingModel)
+    expect(predicateOf(aiConfigResource, 'decisionModel')).toBe(UDFS.decisionModel)
     expect(predicateOf(aiConfigResource, 'ocrModel')).toBe(UDFS.ocrModel)
     expect(predicateOf(aiConfigResource, 'indexerModel')).toBe(UDFS.indexerModel)
     expect(predicateOf(aiConfigResource, 'ocrEnabled')).toBe(UDFS.ocrEnabled)
