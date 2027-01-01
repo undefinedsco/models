@@ -21,6 +21,7 @@ export const AI_MODEL_CAPABILITIES = [
   'speech_recognition',
   'speech_synthesis',
   'video_generation',
+  'decision',
 ] as const
 export type AIModelCapability = (typeof AI_MODEL_CAPABILITIES)[number]
 
@@ -41,6 +42,7 @@ export const AI_MODEL_CAPABILITY = {
   speech_recognition: UDFS.SpeechRecognitionCapability,
   speech_synthesis: UDFS.SpeechSynthesisCapability,
   video_generation: UDFS.VideoGenerationCapability,
+  decision: UDFS.DecisionCapability,
 } as const satisfies Record<AIModelCapability, string>
 
 export type AIModelCapabilityUri = (typeof AI_MODEL_CAPABILITY)[AIModelCapability]
@@ -54,6 +56,7 @@ export const AI_MODEL_CLASS = {
   speech_recognition: UDFS.SpeechRecognitionModel,
   speech_synthesis: UDFS.SpeechSynthesisModel,
   video_generation: UDFS.VideoGenerationModel,
+  decision: UDFS.DecisionModel,
 } as const
 
 export type AIModelClass = keyof typeof AI_MODEL_CLASS
@@ -76,6 +79,9 @@ const modelClassAliases: Readonly<Record<string, AIModelClass>> = {
   speech_synthesis: 'speech_synthesis',
   video: 'video_generation',
   video_generation: 'video_generation',
+  decision: 'decision',
+  judge: 'decision',
+  adjudication: 'decision',
 }
 
 export const AI_MODEL_CLASS_DEFAULT_CAPABILITY: Readonly<Record<AIModelClassUri, AIModelCapabilityUri>> = {
@@ -87,6 +93,7 @@ export const AI_MODEL_CLASS_DEFAULT_CAPABILITY: Readonly<Record<AIModelClassUri,
   [AI_MODEL_CLASS.speech_recognition]: AI_MODEL_CAPABILITY.speech_recognition,
   [AI_MODEL_CLASS.speech_synthesis]: AI_MODEL_CAPABILITY.speech_synthesis,
   [AI_MODEL_CLASS.video_generation]: AI_MODEL_CAPABILITY.video_generation,
+  [AI_MODEL_CLASS.decision]: AI_MODEL_CAPABILITY.decision,
 }
 
 export const AI_MODEL_WORKLOAD_REQUIREMENT = {
@@ -96,6 +103,7 @@ export const AI_MODEL_WORKLOAD_REQUIREMENT = {
   embeddingModel: AI_MODEL_CAPABILITY.embedding,
   indexerModel: AI_MODEL_CAPABILITY.indexing,
   rerankerModel: AI_MODEL_CAPABILITY.reranking,
+  decisionModel: AI_MODEL_CAPABILITY.decision,
 } as const
 
 export type AIModelWorkload = keyof typeof AI_MODEL_WORKLOAD_REQUIREMENT
