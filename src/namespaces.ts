@@ -409,6 +409,8 @@ export const UDFS = createNamespace('udfs', 'https://undefineds.co/ns#', {
   baseCommit: 'baseCommit',
   // WorkCopy: per-task working copy lifecycle and where it was prepared.
   WorkCopy: 'WorkCopy',
+  // SuperAgentBinding: authoritative Pod record promoting a host harness session to a SuperAgent.
+  SuperAgentBinding: 'SuperAgentBinding',
   executionDevice: 'executionDevice',
   reclaimedAt: 'reclaimedAt',
   // Permission action for running a repository's tests (odrl has no equivalent).
